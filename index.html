@@ -3,6 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="robots" content="noindex,nofollow">
+<meta property="og:title" content="利用者ノート｜訪問看護 利用者管理アプリ（デモ）">
+<meta property="og:description" content="紹介文を貼るだけで登録、記録から気になる点を根拠つきで抜き出す。架空データのデモです。">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0d2b28">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>利用者ノート｜訪問看護 利用者管理（デモ）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -162,6 +171,7 @@ textarea.ta{width:100%;min-height:150px;border:1px solid var(--line);border-radi
 .step .n{width:22px;height:22px;border-radius:50%;background:var(--ai1);color:#fff;font-size:12px;display:grid;place-items:center;flex:none;margin-top:2px}
 .step.done .n{background:var(--lo)}
 .facesheet{display:none}
+.sp-note{display:none}
 @media (max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g3,.g2{grid-template-columns:1fr}}
 @media (max-width:760px){
   .app{grid-template-columns:1fr}
@@ -173,6 +183,7 @@ textarea.ta{width:100%;min-height:150px;border:1px solid var(--line);border-radi
   .form{grid-template-columns:1fr}
   dl.fs{grid-template-columns:96px 1fr}
   .hide-sp{display:none}
+  .sp-note{display:block;background:#fff8e1;color:#7a5200;font-size:12px;padding:6px 14px;border-bottom:1px solid #f0d58c}
   .bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
   .bnav button{all:unset;flex:1;text-align:center;padding:8px 0 6px;font-size:11px;color:var(--sub);cursor:pointer}
   .bnav button span{display:block;font-size:20px}
@@ -211,6 +222,7 @@ textarea.ta{width:100%;min-height:150px;border:1px solid var(--line);border-radi
       <span class="demo-tag">デモ版</span>
       <div class="search"><input id="q" placeholder="全員の情報から探す（例：飲酒、りんく、てんかん）" autocomplete="off"><div class="sres" id="sres"></div></div>
     </div>
+    <div class="sp-note">デモ版：登場する人物・住所・事業所の多くは架空です。入力した内容はこの端末の中だけに保存されます。</div>
     <div class="wrap" id="view"></div>
   </main>
 </div>
@@ -390,7 +402,7 @@ const RULES = [
    plan:["睡眠の時間を記録してもらう","眠れない時の対処を一緒に考える"]}
 ];
 function negated(sen,mt){ const after=sen.slice(mt.index+mt[0].length,mt.index+mt[0].length+6); return /^(は|も|が)?(なし|ない|なく|せず|認めず)/.test(after); }
-function sentences(text){ return String(text||"").split(/(?<=[。」])|\n/).map(s=>s.trim()).filter(Boolean); }
+function sentences(text){ return String(text||"").replace(/([。」])/g,"$1\n").split("\n").map(s=>s.trim()).filter(Boolean); }
 function analyze(p){
   const srcs=[{src:"エピソード",text:p.episode,recent:false}];
   (p.records||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(r=>{
