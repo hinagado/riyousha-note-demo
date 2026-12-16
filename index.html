@@ -88,7 +88,7 @@ select.sel{padding:7px 10px;border-radius:10px;border:1px solid var(--line);back
 /* AI */
 .aibox{border-radius:var(--radius);padding:2px;background:linear-gradient(135deg,#8b5cf6,#3b82f6,#14b8a6)}
 .aibox>.in{background:#fff;border-radius:12px;padding:18px 20px}
-.aihead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.aihead{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
 .aihead .spark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--ai1),var(--ai2));display:grid;place-items:center;color:#fff;font-size:16px}
 .aihead b{font-size:16px}
 .ainote{font-size:12px;color:var(--sub);margin-left:auto}
@@ -275,10 +275,10 @@ function seed(){
     {date:d(-9),nurse:"看護師C",vital:{bp:"116/74",pulse:70},s:"「母とけんかした」",o:"表情やや硬いが、会話はまとまっている。",a:"一時的な家族間の緊張。",p:"母の話も次回聞く。"}]},
 
   {id:"p3",name:"北川 プリン",kana:"きたがわ ぷりん",birth:"2018-03-03",sex:"男性",address:"佐賀市鍋島町八戸溝1234",
-   insurance:"医療保険（小児）",welfare:"",diseases:["自閉スペクトラム症","てんかん"],
+   insurance:"医療保険",welfare:"",diseases:["自閉スペクトラム症","てんかん"],
    doctor:{hosp:"佐賀こども発達クリニック",dept:"小児科",tel:"0120-333-111"},kp:{name:"北川 カスタード",rel:"母",tel:"0120-333-222"},
    team:[{cat:"welfare",type:"放課後等デイサービス",org:"にじいろ",staff:"ゼリー",tel:"0120-333-444",tie:"strong"},{cat:"school",type:"小学校",org:"鍋島ひまわり小学校",staff:"担任 グミ先生",tel:"0120-333-555",tie:"normal"}],
-   episode:"令和6年に訪問看護を導入。てんかん発作は月1回程度。偏食が強く、体重が伸びにくい。母の介護負担が大きく、夜間に眠れていないと話す。",
+   episode:"令和6年に訪問看護を導入。てんかん発作は月1回程度。偏食が強く、体重が伸びにくい。母の養育の負担が大きく、夜間に眠れていないと話す。",
    days:["水"],time:"16:00",nurse:"看護師C",color:"#dd6b20",
    docs:[{name:"訪問看護指示書",end:d(3)}],
    monthly:{plan:true,report:false},
@@ -293,7 +293,7 @@ function seed(){
    team:[{cat:"welfare",type:"居宅介護支援事業所",org:"さくら居宅",staff:"ケアマネ ドーナツ",tel:"0120-444-333",tie:"strong"},{cat:"welfare",type:"デイサービス",org:"ゆうゆう",staff:"バウム",tel:"0120-444-555",tie:"normal"}],
    episode:"令和6年の心不全での入院をきっかけに訪問看護を導入。一人暮らしで、長男が週末に訪問している。塩分の多い食事を好む。",
    days:["月","水","金"],time:"09:30",nurse:"看護師A",color:"#319795",
-   docs:[{name:"訪問看護指示書",end:d(120)},{name:"介護保険被保険者証",end:d(25)}],
+   docs:[{name:"訪問看護指示書",end:d(120)},{name:"要介護認定の有効期間",end:d(25)}],
    monthly:{plan:true,report:true},
    timeline:[{when:"令和6年",text:"心不全で入院。退院後に訪問看護を導入"}],
    records:[
@@ -327,7 +327,7 @@ function seed(){
     {date:d(-6),nurse:"看護師C",vital:{bp:"96/60",pulse:58,wt:"38.1"},s:"「食べると罪悪感がある。でも最近は少しだけ外に出られた」",o:"体重38.1kg（先月より0.9kg減）。脈拍58。表情は前回より明るい。",a:"体重の減少は続いている。外出できたことは前向きな変化。",p:"主治医と体重の下限を確認。安心して話せる時間をつくる。"}]},
 
   {id:"p7",name:"鹿島 ショコラ",kana:"かしま しょこら",birth:"1958-02-14",sex:"男性",address:"鹿島市大字納富分3210",
-   insurance:"医療保険（指定難病）",welfare:"",diseases:["筋萎縮性側索硬化症（ALS）"],
+   insurance:"医療保険（公費：指定難病）",welfare:"",diseases:["筋萎縮性側索硬化症（ALS）"],
    doctor:{hosp:"鹿島中央病院",dept:"脳神経内科",tel:"0120-777-111"},kp:{name:"鹿島 ババロア",rel:"妻",tel:"0120-777-222"},
    team:[{cat:"welfare",type:"居宅介護支援事業所",org:"ひまわりケア",staff:"ケアマネ スコーン",tel:"0120-777-333",tie:"strong"},{cat:"welfare",type:"訪問介護",org:"ヘルパーステーションほっと",staff:"",tel:"0120-777-444",tie:"normal"},{cat:"gov",type:"保健福祉事務所",org:"杵藤保健福祉事務所",staff:"保健師 タルト",tel:"0120-777-555",tie:"normal"}],
    episode:"令和5年に診断。令和7年に胃ろうを造設。夜間は鼻マスク式の人工呼吸器（NPPV）を使用。妻の介護負担が増えている。意思伝達装置の導入を検討中。",
@@ -382,7 +382,7 @@ const RULES = [
    plan:["発作の時刻・長さ・様子を記録してもらう","5分以上続く時の対応と連絡先を家族と確認する"]},
   {id:"swallow",label:"むせ・飲み込みの低下",w:28,lv:"hi",re:/むせ|誤嚥|飲み込む力/,
    plan:["食事・唾液でのむせの回数を記録する","発熱・SpO2の低下（肺炎のサイン）を毎回確認する"]},
-  {id:"caregiver",label:"家族の疲れ・介護負担",w:18,lv:"mid",re:/介護負担|眠れていない|私も腰が痛い|私が眠れて/,
+  {id:"caregiver",label:"家族の疲れ・負担",w:18,lv:"mid",re:/介護負担|養育の負担|眠れていない|私も腰が痛い|私が眠れて/,
    plan:["家族の休息の時間をつくる方法（短期入所・レスパイト）を支援チームで検討する","家族自身の体調も毎回聞く"]},
   {id:"social",label:"社会参加が止まっている",w:10,lv:"lo",re:/就労には結びつかず|休学|離職|休職/,
    plan:["本人のペースで、小さな外出や役割から始める","相談支援事業所と目標をそろえる"]},
@@ -443,7 +443,7 @@ function summaryText(p){
   const first=sentences(p.episode)[0]||"";
   let s=`${age(p.birth)}歳の${p.sex}。${p.diseases.join("・")}で${p.doctor.hosp}に通院中。${first}`;
   if(!/。$/.test(s)) s+="。";
-  s+= top.length? `\n\nいま気をつけたい点は「${top.join("」「")}」です。` : "\n\n大きな心配ごとは見当たらず、安定しています。";
+  s+= top.length? `\n\nいま気をつけたい点は「${top.join("」「")}」です。` : "\n\n記録からは、目立った心配ごとは見つかりませんでした。";
   const lastR=(p.records||[]).slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
   if(lastR) s+=`\n直近の訪問（${fmtD(lastR.date)}）では${lastR.s}と話されています。`;
   s+=`\n\n支援チーム：${team.join("、")}。`;
@@ -521,7 +521,7 @@ function parseText(raw){
   let mm; while((mm=re.exec(out.found.episode||one))){ team.push({cat:"welfare",type:mm[1],org:mm[2],staff:mm[3],tel:"",tie:"strong"}); }
   out.found.team=team;
   // 経過（年の入った文）
-  out.found.timeline=sentences(out.found.episode).map(s=>{const y=s.match(/(令和|平成|昭和)\s*(\d{1,2}|元)\s*年/);return y?{when:y[0],text:s.replace(/。$/,"")}:null;}).filter(Boolean);
+  out.found.timeline=sentences(out.found.episode).map(s=>{const y=s.match(/(令和|平成|昭和)\s*(\d{1,2}|元)\s*年/);return y?{when:y[0],text:s.replace(/。$/,"").replace(y[0],"").replace(/^[にからは、\s]+/,"")||s}:null;}).filter(Boolean);
   if(/現在|最近/.test(out.found.episode||"")){ const cur=sentences(out.found.episode).filter(s=>/現在|最近/.test(s)).map(s=>s.replace(/。$/,"")).join("。"); if(cur) out.found.timeline.push({when:"現在",text:cur}); }
   const need={name:"氏名",birth:"生年月日",sex:"性別",address:"住所",diseases:"疾患名",hosp:"かかりつけ医",kpName:"キーパーソン",episode:"エピソード"};
   for(const k in need){ const v=out.found[k]; if(!v||(Array.isArray(v)&&!v.length)) out.missing.push(need[k]); }
@@ -545,13 +545,13 @@ function nextVisit(p){
 let typingToken=0;
 function typeInto(el,text,speed=14){
   const my=++typingToken; el.textContent=""; el.classList.add("caret");
-  let i=0; const step=()=>{ if(my!==typingToken){return;} i+=Math.max(1,Math.round(text.length/220)); el.textContent=text.slice(0,i); if(i<text.length) setTimeout(step,speed); else el.classList.remove("caret"); };
+  let i=0; const step=()=>{ if(my!==typingToken||!el.isConnected){return;} i+=Math.max(1,Math.round(text.length/220)); el.textContent=text.slice(0,i); if(i<text.length) setTimeout(step,speed); else el.classList.remove("caret"); };
   step();
 }
 function thinking(el,steps,done){
   el.innerHTML=`<div class="thinking"><i></i><i></i><i></i><span>読み込んでいます…</span></div><div class="steps"></div>`;
   const box=el.querySelector(".steps"); let i=0;
-  const next=()=>{ if(i<steps.length){ box.insertAdjacentHTML("beforeend",`<div class="step done"><span class="n">✓</span><span>${esc(steps[i])}</span></div>`); i++; setTimeout(next,260);} else setTimeout(done,200); };
+  const next=()=>{ if(!el.isConnected) return; if(i<steps.length){ box.insertAdjacentHTML("beforeend",`<div class="step done"><span class="n">✓</span><span>${esc(steps[i])}</span></div>`); i++; setTimeout(next,260);} else setTimeout(()=>{ if(el.isConnected) done(); },200); };
   setTimeout(next,250);
 }
 
@@ -559,7 +559,7 @@ function thinking(el,steps,done){
 let route={name:"dash"};
 function go(name,arg){ route={name,arg}; render(); window.scrollTo(0,0); if(location.hash!=="#"+name+(arg?"/"+arg:"")) history.replaceState(null,"","#"+name+(arg?"/"+arg:"")); }
 document.addEventListener("click",e=>{
-  const g=e.target.closest("[data-go]"); if(g){ go(g.dataset.go,g.dataset.arg); return; }
+  const g=e.target.closest("[data-go]"); if(g){ e.preventDefault(); go(g.dataset.go,g.dataset.arg); return; }
   const c=e.target.closest("[data-copy]"); if(c){ e.stopPropagation(); copyText(c.dataset.copy); return; }
 });
 function render(){
@@ -590,7 +590,7 @@ function renderDash(){
   <div class="grid g4">
     <div class="card kpi"><div class="l">利用者</div><div class="v">${DB.patients.length}<small>人</small></div></div>
     <div class="card kpi"><div class="l">今日の訪問</div><div class="v">${todays.length}<small>件</small></div></div>
-    <div class="card kpi hi"><div class="l">AIが「注意度 高」と判断</div><div class="v">${hi.length}<small>人</small></div></div>
+    <div class="card kpi hi"><div class="l">注意度「高」（自動の目安）</div><div class="v">${hi.length}<small>人</small></div></div>
     <div class="card kpi mid"><div class="l">30日以内に期限の書類</div><div class="v">${docsSoon.length}<small>件</small></div></div>
   </div>
   <div class="grid g3" style="margin-top:18px">
@@ -733,7 +733,7 @@ function tabAI(p,A){
   const srcCount=1+(p.records||[]).length;
   thinking($("#aiIn"),[`エピソードと訪問記録 ${srcCount}件を読み込み`,"心配な言葉とバイタルの数字を照合",`${A.hits.length}つの気になる点を根拠つきで整理`,"看護計画と主治医への報告の下書きを作成"],()=>{
     $("#aiIn").innerHTML=`
-    <div class="aihead"><div class="spark">✦</div><b>AI分析の結果</b>${badge(A.level,A.total)}<span class="ainote">根拠となった記録の文をそのまま示しています</span></div>
+    <div class="aihead"><div class="spark">✦</div><b>AI分析の結果</b>${badge(A.level,A.total)}<span class="ainote">確認してほしい点の候補です（診断ではありません）。根拠の文をそのまま示しています</span></div>
     <div class="grid g2" style="margin-top:10px">
       <div>
         <h3 style="font-size:16px;margin:4px 0 10px">⚠️ 気になる点（根拠つき）</h3>
@@ -925,7 +925,7 @@ function renderForm(area,p,isNew,dup){
     <div><label>性別</label><select id="f_sex" class="${st(p.sex)}"><option value="">選んでください</option>${["男性","女性","その他"].map(x=>`<option ${p.sex===x?"selected":""}>${x}</option>`).join("")}</select></div>
     <div class="full"><label>住所</label><input id="f_address" class="${st(p.address)}" value="${esc(p.address)}"></div>
     <div><label>疾患名（「、」で区切る）</label><input id="f_dx" class="${st(p.diseases.join(""))}" value="${esc(p.diseases.join("、"))}"></div>
-    <div><label>保険の種類</label><select id="f_ins" class="${st(p.insurance)}"><option value="">選んでください</option>${["医療保険（精神科訪問看護）","医療保険","医療保険（小児）","医療保険（指定難病）","介護保険（要支援）","介護保険（要介護1）","介護保険（要介護2）","介護保険（要介護3）","介護保険（要介護4）","介護保険（要介護5）"].map(x=>`<option ${p.insurance===x?"selected":""}>${x}</option>`).join("")}</select></div>
+    <div><label>保険の種類</label><select id="f_ins" class="${st(p.insurance)}"><option value="">選んでください</option>${["医療保険（精神科訪問看護）","医療保険","医療保険（公費：指定難病）","介護保険（要支援）","介護保険（要介護1）","介護保険（要介護2）","介護保険（要介護3）","介護保険（要介護4）","介護保険（要介護5）"].map(x=>`<option ${p.insurance===x?"selected":""}>${x}</option>`).join("")}</select></div>
     <div><label>かかりつけ医療機関</label><input id="f_hosp" class="${st(p.doctor.hosp)}" value="${esc(p.doctor.hosp)}"></div>
     <div><label>かかりつけの電話番号</label><input id="f_htel" class="${st(p.doctor.tel)}" value="${esc(p.doctor.tel)}"></div>
     <div><label>キーパーソン</label><input id="f_kp" class="${st(p.kp.name)}" value="${esc(p.kp.name)}"></div>
