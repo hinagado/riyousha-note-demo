@@ -1,0 +1,996 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>利用者ノート｜訪問看護 利用者管理（デモ）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f6f5; --panel:#ffffff; --ink:#1d2b2a; --sub:#5b6d6b; --line:#dfe7e5;
+  --main:#0f7d6f; --main2:#e3f3f0; --accent:#2b6cb0;
+  --hi:#c53030; --hi-bg:#fdecec; --mid:#b7791f; --mid-bg:#fdf5e3; --lo:#2f855a; --lo-bg:#e8f5ee;
+  --ai1:#6b46c1; --ai2:#2b6cb0; --radius:14px;
+  --shadow:0 1px 2px rgba(16,40,38,.06),0 4px 16px rgba(16,40,38,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:16px;line-height:1.7;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--accent)}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+/* サイドバー */
+.side{background:#0d2b28;color:#d8ebe7;padding:20px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.brand .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#34d1b6,#0f7d6f);display:grid;place-items:center;font-weight:700;color:#fff;font-size:20px}
+.brand b{font-size:18px;color:#fff;display:block;line-height:1.2}
+.brand small{font-size:11px;color:#8fb8b0}
+.nav{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:10px;font-size:15px;color:#cfe5e0}
+.nav:hover{background:#163f3a}
+.nav.on{background:#1c5a52;color:#fff;font-weight:700}
+.nav .ic{width:22px;text-align:center;font-size:18px}
+.side .foot{margin-top:auto;font-size:12px;color:#86aaa3;padding:10px 8px;border-top:1px solid #1f4a45}
+.side .foot button{all:unset;cursor:pointer;color:#b9e1d9;text-decoration:underline}
+/* 上部 */
+.main{min-width:0}
+.top{position:sticky;top:0;z-index:20;background:rgba(243,246,245,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 28px;display:flex;align-items:center;gap:16px}
+.top h1{font-size:20px;margin:0;white-space:nowrap}
+.search{flex:1;max-width:520px;margin-left:auto;position:relative}
+.search input{width:100%;padding:10px 14px 10px 40px;border:1px solid var(--line);border-radius:999px;background:#fff;font-size:15px}
+.search::before{content:"🔍";position:absolute;left:14px;top:9px;font-size:15px;opacity:.6}
+.sres{position:absolute;top:48px;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);max-height:60vh;overflow:auto;display:none}
+.sres.show{display:block}
+.sres .it{padding:10px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.sres .it:hover{background:var(--main2)}
+.sres .it small{color:var(--sub);display:block}
+mark{background:#fff1a8;padding:0 2px;border-radius:3px}
+.demo-tag{font-size:12px;background:#fff4d6;color:#8a5a00;border:1px solid #f0d58c;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.wrap{padding:24px 28px 80px;max-width:1240px}
+/* 部品 */
+.card{background:var(--panel);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;border:1px solid #e8efed}
+.card h2{font-size:17px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto;font-size:13px;font-weight:400;color:var(--sub)}
+.grid{display:grid;gap:18px}
+.g4{grid-template-columns:repeat(4,1fr)} .g2{grid-template-columns:1fr 1fr} .g3{grid-template-columns:2fr 1fr}
+.kpi{padding:18px 20px}
+.kpi .l{font-size:13px;color:var(--sub)}
+.kpi .v{font-size:34px;font-weight:700;line-height:1.2;margin-top:4px}
+.kpi .v small{font-size:15px;font-weight:400;color:var(--sub);margin-left:4px}
+.kpi.hi .v{color:var(--hi)} .kpi.mid .v{color:var(--mid)}
+.btn{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 16px;font-size:15px;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+.btn:hover{border-color:var(--main);color:var(--main)}
+.btn.p{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+.btn.p:hover{filter:brightness(1.08);color:#fff}
+.btn.ai{background:linear-gradient(135deg,var(--ai1),var(--ai2));border:0;color:#fff;font-weight:700}
+.btn.ai:hover{filter:brightness(1.1);color:#fff}
+.btn.s{padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}
+.chip{display:inline-block;padding:2px 10px;border-radius:999px;font-size:13px;background:#eef3f2;color:#334;margin:2px 4px 2px 0;white-space:nowrap}
+.chip.dx{background:#e8f0fb;color:#24508a}
+.chip.ins{background:#f1ecfb;color:#553c9a}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.badge.hi{background:var(--hi-bg);color:var(--hi)} .badge.mid{background:var(--mid-bg);color:var(--mid)} .badge.lo{background:var(--lo-bg);color:var(--lo)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;font-size:18px}
+.muted{color:var(--sub)} .small{font-size:13px}
+table.t{width:100%;border-collapse:collapse}
+table.t th{font-size:13px;color:var(--sub);text-align:left;font-weight:400;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table.t td{padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.t tr.row{cursor:pointer} table.t tr.row:hover td{background:#f7fbfa}
+.who{display:flex;align-items:center;gap:12px}
+.who b{display:block;font-size:16px;line-height:1.3}
+.who small{color:var(--sub);font-size:12px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.fchip{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:14px}
+.fchip.on{background:var(--main);color:#fff;border-color:var(--main)}
+select.sel{padding:7px 10px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px}
+/* AI */
+.aibox{border-radius:var(--radius);padding:2px;background:linear-gradient(135deg,#8b5cf6,#3b82f6,#14b8a6)}
+.aibox>.in{background:#fff;border-radius:12px;padding:18px 20px}
+.aihead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.aihead .spark{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--ai1),var(--ai2));display:grid;place-items:center;color:#fff;font-size:16px}
+.aihead b{font-size:16px}
+.ainote{font-size:12px;color:var(--sub);margin-left:auto}
+.typing{white-space:pre-wrap}
+.caret::after{content:"▍";color:var(--ai1);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.thinking{display:flex;gap:6px;align-items:center;color:var(--ai1);font-size:14px}
+.thinking i{width:7px;height:7px;border-radius:50%;background:var(--ai1);animation:bob 1s infinite}
+.thinking i:nth-child(2){animation-delay:.15s}.thinking i:nth-child(3){animation-delay:.3s}
+@keyframes bob{0%,100%{transform:translateY(0);opacity:.4}50%{transform:translateY(-5px);opacity:1}}
+.alert{display:flex;gap:12px;padding:12px 14px;border-radius:12px;margin-bottom:10px;cursor:pointer;border:1px solid transparent}
+.alert:hover{border-color:var(--line)}
+.alert.hi{background:var(--hi-bg)} .alert.mid{background:var(--mid-bg)} .alert.lo{background:var(--lo-bg)}
+.alert .ico{font-size:20px;line-height:1.4}
+.alert b{display:block}
+.alert q{display:block;font-size:13px;color:#4a5568;quotes:"「" "」";margin-top:2px}
+.meter{height:10px;border-radius:99px;background:#edf2f1;overflow:hidden;width:120px}
+.meter i{display:block;height:100%;border-radius:99px}
+/* 詳細 */
+.phead{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.phead .av{width:72px;height:72px;font-size:30px}
+.phead h2{font-size:26px;margin:0;line-height:1.2}
+.phead .kana{font-size:13px;color:var(--sub)}
+.phead .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin:20px 0 18px;overflow-x:auto}
+.tab{all:unset;cursor:pointer;padding:10px 18px;font-size:15px;color:var(--sub);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab.on{color:var(--main);border-color:var(--main);font-weight:700}
+dl.fs{display:grid;grid-template-columns:130px 1fr;margin:0;border-top:1px solid var(--line)}
+dl.fs dt,dl.fs dd{padding:10px 8px;border-bottom:1px solid var(--line);margin:0}
+dl.fs dt{color:var(--sub);font-size:14px;background:#fafcfb}
+.tel{font-size:18px;font-weight:700;letter-spacing:.02em}
+.copy{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;font-size:12px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+.tl{position:relative;margin-left:8px;padding-left:22px;border-left:3px solid #cfe3df}
+.tl .ev{position:relative;padding:4px 0 16px}
+.tl .ev::before{content:"";position:absolute;left:-31px;top:9px;width:15px;height:15px;border-radius:50%;background:#fff;border:3px solid var(--main)}
+.tl .ev.rec::before{border-color:var(--accent)}
+.tl .ev .w{font-size:13px;color:var(--sub);font-weight:700}
+.soap{display:grid;grid-template-columns:30px 1fr;gap:4px 10px;margin-top:6px}
+.soap .k{font-weight:700;color:#fff;border-radius:6px;text-align:center;height:26px;line-height:26px;font-size:14px}
+.k.S{background:#3182ce}.k.O{background:#38a169}.k.A{background:#d69e2e}.k.P{background:#805ad5}
+.risk{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}
+.risk .rh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.risk .rh b{font-size:16px}
+.ev-quote{font-size:14px;background:#f7f9fc;border-left:3px solid #a3bffa;padding:6px 10px;margin:6px 0;border-radius:0 8px 8px 0}
+.ev-quote small{color:var(--sub);display:block;font-size:12px}
+.plan li{margin-bottom:4px}
+.spark-chart{width:100%;height:120px}
+textarea.ta{width:100%;min-height:150px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;line-height:1.7;resize:vertical;background:#fff}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
+.form label{display:block;font-size:13px;color:var(--sub);margin-bottom:4px}
+.form .full{grid-column:1/-1}
+.form input,.form select,.form textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:15px;transition:background .6s,border-color .6s}
+.form textarea{min-height:90px;resize:vertical}
+.form .ok{background:#effaf5;border-color:#7fd1a8}
+.form .warn{background:#fffaeb;border-color:#f6c35b}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--sub)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:4px;display:inline-block}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(30px);background:#1d2b2a;color:#fff;padding:12px 22px;border-radius:999px;opacity:0;transition:.3s;z-index:99;font-size:15px;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{color:var(--sub);text-align:center;padding:30px}
+.visit{display:flex;align-items:center;gap:14px;padding:12px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.visit:last-child{border-bottom:0}
+.visit .tm{font-size:18px;font-weight:700;width:62px;color:var(--main)}
+.doc{display:flex;align-items:center;gap:12px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.doc:last-child{border-bottom:0}
+.days{font-weight:700;font-size:20px;min-width:70px;text-align:right}
+.bnav{display:none}
+.hint{background:#eef6ff;border:1px solid #cfe1fb;color:#234e85;border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.step{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-size:14px}
+.step .n{width:22px;height:22px;border-radius:50%;background:var(--ai1);color:#fff;font-size:12px;display:grid;place-items:center;flex:none;margin-top:2px}
+.step.done .n{background:var(--lo)}
+.facesheet{display:none}
+@media (max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g3,.g2{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .side{display:none}
+  .top{padding:10px 14px;flex-wrap:wrap}
+  .top h1{font-size:17px}
+  .search{order:3;max-width:none;flex-basis:100%}
+  .wrap{padding:16px 12px 100px}
+  .form{grid-template-columns:1fr}
+  dl.fs{grid-template-columns:96px 1fr}
+  .hide-sp{display:none}
+  .bnav{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+  .bnav button{all:unset;flex:1;text-align:center;padding:8px 0 6px;font-size:11px;color:var(--sub);cursor:pointer}
+  .bnav button span{display:block;font-size:20px}
+  .bnav button.on{color:var(--main);font-weight:700}
+  .kpi .v{font-size:28px}
+  .phead .acts{margin-left:0}
+}
+@media print{
+  body{background:#fff}
+  .app>*:not(.main),.top,.wrap>*:not(.facesheet),.bnav,.toast{display:none!important}
+  .app{display:block}.wrap{padding:0}
+  .facesheet{display:block!important;font-size:12pt}
+  .facesheet h1{font-size:18pt;border-bottom:2px solid #000;padding-bottom:4px}
+  .facesheet table{width:100%;border-collapse:collapse}
+  .facesheet th,.facesheet td{border:1px solid #555;padding:5px 8px;text-align:left;vertical-align:top}
+  .facesheet th{background:#eee;width:24%}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">ノ</div><div><b>利用者ノート</b><small>訪問看護 利用者管理</small></div></div>
+    <button class="nav" data-go="dash"><span class="ic">🏠</span>今日のようす</button>
+    <button class="nav" data-go="list"><span class="ic">👥</span>利用者一覧</button>
+    <button class="nav" data-go="new"><span class="ic">✨</span>文章から新規登録</button>
+    <button class="nav" data-go="docs"><span class="ic">📄</span>書類の期限</button>
+    <div class="foot">
+      デモ版です。登場する人物・事業所の多くは架空で、入力内容はこの端末の中だけに保存されます。<br>
+      <button id="resetBtn">デモの初期状態に戻す</button>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <h1 id="pageTitle">今日のようす</h1>
+      <span class="demo-tag">デモ版</span>
+      <div class="search"><input id="q" placeholder="全員の情報から探す（例：飲酒、りんく、てんかん）" autocomplete="off"><div class="sres" id="sres"></div></div>
+    </div>
+    <div class="wrap" id="view"></div>
+  </main>
+</div>
+<nav class="bnav">
+  <button data-go="dash"><span>🏠</span>今日</button>
+  <button data-go="list"><span>👥</span>利用者</button>
+  <button data-go="new"><span>✨</span>新規登録</button>
+  <button data-go="docs"><span>📄</span>書類</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 日付の道具 ================= */
+const TODAY = new Date(); TODAY.setHours(0,0,0,0);
+const pad = n => String(n).padStart(2,"0");
+const iso = x => x.getFullYear()+"-"+pad(x.getMonth()+1)+"-"+pad(x.getDate());
+const d = n => { const x = new Date(TODAY); x.setDate(x.getDate()+n); return iso(x); };
+const parseD = s => { const [y,m,dd] = s.split("-").map(Number); return new Date(y,m-1,dd); };
+const diffDays = s => Math.round((parseD(s)-TODAY)/86400000);
+const WD = ["日","月","火","水","木","金","土"];
+const fmtD = s => { const x = parseD(s); return (x.getMonth()+1)+"/"+x.getDate()+"（"+WD[x.getDay()]+"）"; };
+const fmtLong = s => { const x = parseD(s); return x.getFullYear()+"年"+(x.getMonth()+1)+"月"+x.getDate()+"日"; };
+function age(b){ const x=parseD(b); let a=TODAY.getFullYear()-x.getFullYear(); const m=TODAY.getMonth()-x.getMonth(); if(m<0||(m===0&&TODAY.getDate()<x.getDate())) a--; return a; }
+function wareki(s){
+  const x=parseD(s), t=x.getTime();
+  const eras=[["令和",new Date(2019,4,1)],["平成",new Date(1989,0,8)],["昭和",new Date(1926,11,25)],["大正",new Date(1912,6,30)]];
+  for(const [n,st] of eras){ if(t>=st.getTime()){ const y=x.getFullYear()-st.getFullYear()+1; return n+(y===1?"元":y)+"年"; } }
+  return x.getFullYear()+"年";
+}
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const z2h = s => String(s||"").replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[－ー―‐−]/g,m=>m);
+
+/* ================= デモデータ（すべて架空） ================= */
+function seed(){
+  return [
+  {id:"p1",name:"西末 ラスク",kana:"にしすえ らすく",birth:"1950-01-01",sex:"男性",address:"佐賀市蓮池町大字蓮池315-1",
+   insurance:"医療保険（精神科訪問看護）",welfare:"",diseases:["境界性パーソナリティ障害","糖尿病"],
+   doctor:{hosp:"肥前精神医療センター",dept:"",tel:"0120-999-999"},kp:{name:"西末 まろ",rel:"",tel:"0120-111-111"},
+   team:[{cat:"welfare",type:"相談支援事業所",org:"りんく",staff:"チョコ",tel:"",tie:"strong"}],
+   episode:"令和5年に訪問看護導入。そこから入退院を繰り返し、現在も訪問看護継続中。就労には結びつかず最近は飲酒も増えてきている。相談支援事業所、りんく担当チョコが現段階でも支持をしている。",
+   days:["月","水"],time:"10:00",nurse:"看護師A",color:"#2b6cb0",
+   docs:[{name:"精神科訪問看護指示書",end:d(9)},{name:"自立支援医療受給者証",end:d(40)}],
+   monthly:{plan:true,report:false},
+   timeline:[{when:"令和5年",text:"訪問看護を導入"},{when:"令和5年〜",text:"入退院を繰り返す"},{when:"現在",text:"訪問看護を継続中。就労には結びつかず、飲酒が増えてきている"}],
+   records:[
+    {date:d(-2),nurse:"看護師A",vital:{bp:"148/92",pulse:88,bs:212},s:"「眠れないから、夜に焼酎を2〜3杯飲んでいる。昼間はほとんど寝ている」",o:"血圧148/92、脈拍88、随時血糖212mg/dL。酒のにおいあり。表情が硬く、視線が合いにくい。内服薬の残りが3日分多い（飲み忘れ）。",a:"飲酒量の増加と飲み忘れにより、血糖のコントロールが悪くなっている可能性。昼夜逆転ぎみ。",p:"主治医へ飲酒と血糖値を報告する。相談支援りんくのチョコ氏と情報を共有。次回は残薬確認と睡眠の聞き取り。"},
+    {date:d(-7),nurse:"看護師B",vital:{bp:"138/86",pulse:82,bs:178},s:"「就労の話をされるとイライラする」",o:"血圧138/86、随時血糖178mg/dL。部屋にビールの空き缶が数本。",a:"就労への焦りと苛立ちあり。飲酒が始まっている。",p:"就労の話題は本人のペースで。飲んだ量をカレンダーに書いてもらう提案をした。"},
+    {date:d(-14),nurse:"看護師A",vital:{bp:"130/80",pulse:76,bs:156},s:"「最近は落ち着いている」",o:"血圧130/80、随時血糖156mg/dL。服薬カレンダーを使えている。",a:"状態は安定。",p:"今の支援を続ける。"}]},
+
+  {id:"p2",name:"東原 マカロン",kana:"ひがしはら まかろん",birth:"1988-06-12",sex:"女性",address:"佐賀市兵庫北5丁目12-3",
+   insurance:"医療保険（精神科訪問看護）",welfare:"",diseases:["統合失調症"],
+   doctor:{hosp:"さがの森クリニック",dept:"精神科",tel:"0120-222-333"},kp:{name:"東原 ムース",rel:"母",tel:"0120-222-444"},
+   team:[{cat:"welfare",type:"就労継続支援B型",org:"ひだまり工房",staff:"クッキー",tel:"0120-222-555",tie:"strong"},{cat:"welfare",type:"相談支援事業所",org:"りんく",staff:"チョコ",tel:"",tie:"normal"}],
+   episode:"平成30年に発症。令和4年から訪問看護を利用。過去に服薬の自己中断で入院した経験あり。現在は就労継続支援B型に週3日通所し、安定している。母と2人暮らし。",
+   days:["火","金"],time:"14:00",nurse:"看護師B",color:"#d53f8c",
+   docs:[{name:"精神科訪問看護指示書",end:d(62)},{name:"自立支援医療受給者証",end:d(18)}],
+   monthly:{plan:true,report:true},
+   timeline:[{when:"平成30年",text:"発症"},{when:"令和4年",text:"訪問看護を開始"},{when:"令和6年",text:"就労継続支援B型に通所開始"}],
+   records:[
+    {date:d(-5),nurse:"看護師B",vital:{bp:"112/70",pulse:72},s:"「作業所で袋づめを任された。少し声は聞こえるけど気にならない」",o:"血圧112/70。身なり整っている。服薬はお薬カレンダーで確認、飲めている。",a:"幻聴は軽く、生活への影響は少ない。作業所での役割が自信につながっている。",p:"今の支援を続ける。作業所のクッキー氏と月1回情報共有。"},
+    {date:d(-9),nurse:"看護師C",vital:{bp:"116/74",pulse:70},s:"「母とけんかした」",o:"表情やや硬いが、会話はまとまっている。",a:"一時的な家族間の緊張。",p:"母の話も次回聞く。"}]},
+
+  {id:"p3",name:"北川 プリン",kana:"きたがわ ぷりん",birth:"2018-03-03",sex:"男性",address:"佐賀市鍋島町八戸溝1234",
+   insurance:"医療保険（小児）",welfare:"",diseases:["自閉スペクトラム症","てんかん"],
+   doctor:{hosp:"佐賀こども発達クリニック",dept:"小児科",tel:"0120-333-111"},kp:{name:"北川 カスタード",rel:"母",tel:"0120-333-222"},
+   team:[{cat:"welfare",type:"放課後等デイサービス",org:"にじいろ",staff:"ゼリー",tel:"0120-333-444",tie:"strong"},{cat:"school",type:"小学校",org:"鍋島ひまわり小学校",staff:"担任 グミ先生",tel:"0120-333-555",tie:"normal"}],
+   episode:"令和6年に訪問看護を導入。てんかん発作は月1回程度。偏食が強く、体重が伸びにくい。母の介護負担が大きく、夜間に眠れていないと話す。",
+   days:["水"],time:"16:00",nurse:"看護師C",color:"#dd6b20",
+   docs:[{name:"訪問看護指示書",end:d(3)}],
+   monthly:{plan:true,report:false},
+   timeline:[{when:"令和6年",text:"訪問看護を導入"},{when:"令和7年",text:"小学校に入学"}],
+   records:[
+    {date:d(-7),nurse:"看護師C",vital:{t:"36.6",wt:"19.8"},s:"（母）「夜中に何度も起きるので、私が眠れていない」",o:"体温36.6℃、体重19.8kg（前月から増えていない）。白ごはんとパンのみ食べる。",a:"偏食による体重の停滞。母の疲れが強い。",p:"偏食について主治医に相談。母の休息のため、短期入所などを相談支援に提案予定。"},
+    {date:d(-10),nurse:"看護師C",vital:{t:"36.8"},s:"（母）「昨日の夕方、1分くらい発作があった」",o:"発作後、普段どおりに遊べている。",a:"いつもの発作。頻度は月1回で変わりない。",p:"発作の記録を続けてもらう。"}]},
+
+  {id:"p4",name:"南野 カヌレ",kana:"みなみの かぬれ",birth:"1941-11-20",sex:"女性",address:"神埼市神埼町本堀2001",
+   insurance:"介護保険（要介護3）",welfare:"",diseases:["慢性心不全","慢性腎臓病"],
+   doctor:{hosp:"神埼みどり内科",dept:"内科",tel:"0120-444-111"},kp:{name:"南野 ガレット",rel:"長男",tel:"0120-444-222"},
+   team:[{cat:"welfare",type:"居宅介護支援事業所",org:"さくら居宅",staff:"ケアマネ ドーナツ",tel:"0120-444-333",tie:"strong"},{cat:"welfare",type:"デイサービス",org:"ゆうゆう",staff:"バウム",tel:"0120-444-555",tie:"normal"}],
+   episode:"令和6年の心不全での入院をきっかけに訪問看護を導入。一人暮らしで、長男が週末に訪問している。塩分の多い食事を好む。",
+   days:["月","水","金"],time:"09:30",nurse:"看護師A",color:"#319795",
+   docs:[{name:"訪問看護指示書",end:d(120)},{name:"介護保険被保険者証",end:d(25)}],
+   monthly:{plan:true,report:true},
+   timeline:[{when:"令和6年",text:"心不全で入院。退院後に訪問看護を導入"}],
+   records:[
+    {date:d(-1),nurse:"看護師A",vital:{bp:"152/88",pulse:96,spo2:93,wt:"50.4"},s:"「階段を上がると息が切れる。足がむくんで靴がきつい」",o:"体重50.4kg（6日前より1.8kg増）。両足のすねにむくみ。SpO2 93%、脈拍96。",a:"体重の急な増加とむくみ・息切れあり。心不全が悪くなりかけている可能性。",p:"主治医へ当日中に電話で報告。塩分と水分の量を確認。ケアマネに状況を共有。"},
+    {date:d(-7),nurse:"看護師A",vital:{bp:"138/80",pulse:84,spo2:96,wt:"48.6"},s:"「お漬物がやめられない」",o:"体重48.6kg、SpO2 96%。",a:"塩分の多い食事が続いている。",p:"減塩の工夫を一緒に考える。"},
+    {date:d(-14),nurse:"看護師B",vital:{bp:"134/78",pulse:80,spo2:97,wt:"48.2"},s:"「調子はいいよ」",o:"体重48.2kg。むくみなし。",a:"安定。",p:"継続。"}]},
+
+  {id:"p5",name:"小城 ワッフル",kana:"おぎ わっふる",birth:"1972-09-09",sex:"男性",address:"小城市小城町松尾4567",
+   insurance:"医療保険（精神科訪問看護）",welfare:"生活保護",diseases:["双極性障害","アルコール使用障害"],
+   doctor:{hosp:"おぎ心療内科",dept:"心療内科",tel:"0120-555-111"},kp:{name:"小城 ベーグル",rel:"兄（県外在住）",tel:"0120-555-222"},
+   team:[{cat:"gov",type:"福祉事務所",org:"小城市 福祉事務所",staff:"ケースワーカー マドレーヌ",tel:"0120-555-333",tie:"normal"},{cat:"welfare",type:"断酒会",org:"小城断酒会",staff:"",tel:"",tie:"weak"}],
+   episode:"令和3年に離職後、飲酒量が増えて入院。退院後から訪問看護を導入。断酒会に月1回参加している。最近は多弁や浪費など躁状態の兆しがみられる。",
+   days:["水","土"],time:"13:30",nurse:"看護師B",color:"#805ad5",
+   docs:[{name:"精神科訪問看護指示書",end:d(45)},{name:"自立支援医療受給者証",end:d(-2)}],
+   monthly:{plan:false,report:false},
+   timeline:[{when:"令和3年",text:"離職。その後、飲酒量が増えて入院"},{when:"令和4年",text:"退院し、訪問看護を導入"}],
+   records:[
+    {date:d(-1),nurse:"看護師B",vital:{bp:"142/90",pulse:92},s:"「最高の気分。新しい事業を始める。通販でパソコンを3台買った」",o:"話が止まらず、話題が次々に変わる。睡眠は3時間ほどと話す。酒のにおいはなし。",a:"躁状態の兆し（多弁・睡眠の減少・浪費）。",p:"主治医へ報告し、受診日を早めるよう調整。ケースワーカーに浪費の件を共有。"},
+    {date:d(-4),nurse:"看護師B",vital:{bp:"136/84",pulse:84},s:"「最近は眠れなくても平気」",o:"夜中に何度もメールを送っている様子。",a:"睡眠の減少。",p:"生活リズムを記録してもらう。"}]},
+
+  {id:"p6",name:"白石 モンブラン",kana:"しろいし もんぶらん",birth:"2001-04-25",sex:"女性",address:"杵島郡白石町福田890",
+   insurance:"医療保険（精神科訪問看護）",welfare:"",diseases:["うつ病","摂食障害"],
+   doctor:{hosp:"さがの森クリニック",dept:"精神科",tel:"0120-222-333"},kp:{name:"白石 シュトーレン",rel:"父",tel:"0120-666-111"},
+   team:[{cat:"school",type:"大学 学生相談室",org:"さが学園大学",staff:"エクレア",tel:"0120-666-222",tie:"weak"}],
+   episode:"大学3年で休学。令和7年から訪問看護を導入。食事の量が少なく、体重の減少が続いている。以前「消えてしまいたい」と話したことがある。",
+   days:["木"],time:"15:00",nurse:"看護師C",color:"#e53e3e",
+   docs:[{name:"精神科訪問看護指示書",end:d(70)}],
+   monthly:{plan:true,report:false},
+   timeline:[{when:"令和6年",text:"大学を休学"},{when:"令和7年",text:"訪問看護を導入"}],
+   records:[
+    {date:d(-6),nurse:"看護師C",vital:{bp:"96/60",pulse:58,wt:"38.1"},s:"「食べると罪悪感がある。でも最近は少しだけ外に出られた」",o:"体重38.1kg（先月より0.9kg減）。脈拍58。表情は前回より明るい。",a:"体重の減少は続いている。外出できたことは前向きな変化。",p:"主治医と体重の下限を確認。安心して話せる時間をつくる。"}]},
+
+  {id:"p7",name:"鹿島 ショコラ",kana:"かしま しょこら",birth:"1958-02-14",sex:"男性",address:"鹿島市大字納富分3210",
+   insurance:"医療保険（指定難病）",welfare:"",diseases:["筋萎縮性側索硬化症（ALS）"],
+   doctor:{hosp:"鹿島中央病院",dept:"脳神経内科",tel:"0120-777-111"},kp:{name:"鹿島 ババロア",rel:"妻",tel:"0120-777-222"},
+   team:[{cat:"welfare",type:"居宅介護支援事業所",org:"ひまわりケア",staff:"ケアマネ スコーン",tel:"0120-777-333",tie:"strong"},{cat:"welfare",type:"訪問介護",org:"ヘルパーステーションほっと",staff:"",tel:"0120-777-444",tie:"normal"},{cat:"gov",type:"保健福祉事務所",org:"杵藤保健福祉事務所",staff:"保健師 タルト",tel:"0120-777-555",tie:"normal"}],
+   episode:"令和5年に診断。令和7年に胃ろうを造設。夜間は鼻マスク式の人工呼吸器（NPPV）を使用。妻の介護負担が増えている。意思伝達装置の導入を検討中。",
+   days:["月","水","金"],time:"11:00",nurse:"看護師A",color:"#2f855a",
+   docs:[{name:"訪問看護指示書",end:d(30)},{name:"特定医療費（指定難病）受給者証",end:d(75)}],
+   monthly:{plan:true,report:true},
+   timeline:[{when:"令和5年",text:"ALSと診断"},{when:"令和7年",text:"胃ろうを造設。夜間のNPPVを開始"}],
+   records:[
+    {date:d(-2),nurse:"看護師A",vital:{bp:"118/72",pulse:88,spo2:94,t:"36.9"},s:"（妻）「最近、つばでむせることが増えた。私も腰が痛い」",o:"SpO2 94%。むせこみが1回あり。吸引で痰が中くらいの量。",a:"飲み込む力の低下が進んでいる可能性。妻の介護負担が強い。",p:"主治医に報告。ケアマネとレスパイト（介護者の休息）を相談。"}]},
+
+  {id:"p8",name:"武雄 キャラメル",kana:"たけお きゃらめる",birth:"1995-12-01",sex:"女性",address:"武雄市武雄町大字富岡6543",
+   insurance:"医療保険（精神科訪問看護）",welfare:"",diseases:["注意欠如・多動症（ADHD）","うつ病"],
+   doctor:{hosp:"たけお心のクリニック",dept:"精神科",tel:"0120-888-111"},kp:{name:"武雄 おはぎ",rel:"祖母",tel:"0120-888-222"},
+   team:[{cat:"welfare",type:"相談支援事業所",org:"りんく",staff:"チョコ",tel:"",tie:"normal"},{cat:"work",type:"勤務先",org:"うれしの製菓",staff:"",tel:"",tie:"weak"}],
+   episode:"令和6年に職場になじめず休職し、訪問看護を導入。令和7年に復職。現在は短時間勤務で安定している。",
+   days:["火"],time:"18:00",nurse:"看護師C",color:"#b7791f",
+   docs:[{name:"精神科訪問看護指示書",end:d(88)}],
+   monthly:{plan:true,report:true},
+   timeline:[{when:"令和6年",text:"休職。訪問看護を導入"},{when:"令和7年",text:"短時間勤務で復職"}],
+   records:[
+    {date:d(-8),nurse:"看護師C",vital:{bp:"110/68",pulse:70},s:"「仕事は午前だけなので続けられている。忘れ物はメモで防げている」",o:"表情明るい。服薬できている。",a:"安定。工夫が身についている。",p:"今の支援を続ける。"}]}
+  ];
+}
+
+/* ================= 保存 ================= */
+const KEY="riyousha_note_demo_v1";
+let DB;
+function load(){ try{ const s=localStorage.getItem(KEY); DB = s?JSON.parse(s):{patients:seed()}; }catch(e){ DB={patients:seed()}; } }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(DB)); }catch(e){} }
+load();
+const P = id => DB.patients.find(p=>p.id===id);
+
+/* ================= 模擬AI（デモ版：画面の中の規則で動く） ================= */
+const RULES = [
+  {id:"suicide",label:"自殺・自傷の危険",w:45,lv:"hi",re:/消えてしまいたい|死にたい|希死念慮|自傷|リストカット|過量服薬|ＯＤ/,
+   plan:["安全の確認を毎回の訪問で行う（気持ちの強さ・計画の有無を聞く）","危機時の連絡先（主治医・夜間窓口）を本人・家族と紙で共有する","主治医へ発言の内容と日付を報告する"]},
+  {id:"alcohol",label:"飲酒の増加",w:30,lv:"hi",re:/飲酒|焼酎|ビール|酒の?におい|アルコール/,
+   plan:["飲んだ量・時間を一緒に記録する（責めずに事実を聞く）","糖尿病の薬・精神科の薬との飲み合わせを主治医・薬剤師に確認","飲酒の背景（不眠・不安・孤立）を聞き取り、代わりの対処を一緒に考える"]},
+  {id:"readmit",label:"再入院の可能性",w:20,lv:"mid",re:/入退院|入院/,
+   plan:["再発のサイン（睡眠・服薬・飲酒・表情）を本人と一緒に書き出す","サインが出たら誰に連絡するかを支援チームで決めておく"]},
+  {id:"glucose",label:"血糖コントロールの悪化",w:20,lv:"mid",re:/血糖|糖尿病/,
+   plan:["食事・飲酒・服薬と血糖値の関係を記録する","高血糖の症状（のどの渇き・だるさ）を確認する"]},
+  {id:"meds",label:"服薬の中断・飲み忘れ",w:22,lv:"mid",re:/飲み忘れ|自己中断|残薬|残りが.*多い|服薬.*中断/,
+   plan:["訪問ごとに残薬を数える","お薬カレンダー・一包化を薬局に相談する"]},
+  {id:"hf",label:"心不全が悪くなるサイン",w:35,lv:"hi",re:/むくみ|息が切れ|息切れ/,
+   plan:["毎日同じ時間に体重を量ってもらい、2日で2kg増えたら連絡する約束をつくる","塩分・水分の量を確認する","悪化のサインを主治医に当日中に報告する"]},
+  {id:"mania",label:"躁状態の兆し",w:30,lv:"hi",re:/躁|多弁|話が止まらず|浪費|眠れなくても平気|睡眠は3時間/,
+   plan:["受診日を早められないか主治医に相談する","大きな買い物・契約を控える工夫を本人・支援者と話し合う","睡眠時間を毎日記録してもらう"]},
+  {id:"weight",label:"体重の減少・栄養不足",w:25,lv:"mid",re:/体重の?減少|食事の量が少な|食べると罪悪感|偏食|体重が伸び/,
+   plan:["体重の推移を毎回記録し、主治医と下限の目安を決める","食べられる物を責めずに一緒に増やす"]},
+  {id:"seizure",label:"てんかん発作",w:12,lv:"mid",re:/発作/,
+   plan:["発作の時刻・長さ・様子を記録してもらう","5分以上続く時の対応と連絡先を家族と確認する"]},
+  {id:"swallow",label:"むせ・飲み込みの低下",w:28,lv:"hi",re:/むせ|誤嚥|飲み込む力/,
+   plan:["食事・唾液でのむせの回数を記録する","発熱・SpO2の低下（肺炎のサイン）を毎回確認する"]},
+  {id:"caregiver",label:"家族の疲れ・介護負担",w:18,lv:"mid",re:/介護負担|眠れていない|私も腰が痛い|私が眠れて/,
+   plan:["家族の休息の時間をつくる方法（短期入所・レスパイト）を支援チームで検討する","家族自身の体調も毎回聞く"]},
+  {id:"social",label:"社会参加が止まっている",w:10,lv:"lo",re:/就労には結びつかず|休学|離職|休職/,
+   plan:["本人のペースで、小さな外出や役割から始める","相談支援事業所と目標をそろえる"]},
+  {id:"sleep",label:"睡眠の乱れ",w:12,lv:"mid",re:/眠れない|昼間はほとんど寝て|昼夜逆転|夜中に何度/,
+   plan:["睡眠の時間を記録してもらう","眠れない時の対処を一緒に考える"]}
+];
+function negated(sen,mt){ const after=sen.slice(mt.index+mt[0].length,mt.index+mt[0].length+6); return /^(は|も|が)?(なし|ない|なく|せず|認めず)/.test(after); }
+function sentences(text){ return String(text||"").split(/(?<=[。」])|\n/).map(s=>s.trim()).filter(Boolean); }
+function analyze(p){
+  const srcs=[{src:"エピソード",text:p.episode,recent:false}];
+  (p.records||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(r=>{
+    const recent = diffDays(r.date)>=-14;
+    ["s","o","a"].forEach(k=>srcs.push({src:"訪問記録 "+fmtD(r.date),text:r[k],recent}));
+  });
+  srcs.push({src:"疾患名",text:p.diseases.join("、"),recent:false});
+  const hits=[];
+  for(const rule of RULES){
+    const ev=[]; let recent=false;
+    for(const s of srcs){ for(const sen of sentences(s.text)){ const mt=sen.match(rule.re); if(mt && !negated(sen,mt)){ ev.push({src:s.src,text:sen,recent:s.recent}); if(s.recent) recent=true; } } }
+    ev.sort((a,b)=>(b.recent?1:0)-(a.recent?1:0));
+    if(ev.length){
+      // 疾患名だけが根拠の場合は弱める
+      const onlyDx = ev.every(e=>e.src==="疾患名");
+      let sc = rule.w*(recent?1.5:1)*(onlyDx?0.4:1);
+      hits.push({...rule,ev:ev.slice(0,3),recent,score:sc});
+    }
+  }
+  // バイタルの数字から
+  const vit = vitalsCheck(p); vit.forEach(v=>hits.push(v));
+  hits.sort((a,b)=>b.score-a.score);
+  let total = Math.min(100,Math.round(hits.reduce((s,h)=>s+h.score,0)*0.75));
+  const level = (total>=80||hits.some(h=>h.id==="suicide"))?"hi":total>=40?"mid":"lo";
+  return {hits,total,level};
+}
+function vitalsCheck(p){
+  const out=[]; const rs=(p.records||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const last = rs[rs.length-1]; if(!last||!last.vital) return out;
+  const v=last.vital;
+  if(v.bs && v.bs>=200) out.push({id:"v_bs",label:"随時血糖が200mg/dL以上",lv:"hi",score:22,recent:true,ev:[{src:"訪問記録 "+fmtD(last.date),text:"随時血糖 "+v.bs+"mg/dL"}],plan:["主治医へ数値を報告し、受診の要否を確認する"]});
+  if(v.spo2 && v.spo2<=94) out.push({id:"v_spo2",label:"SpO2が低め（"+v.spo2+"%）",lv:"mid",score:15,recent:true,ev:[{src:"訪問記録 "+fmtD(last.date),text:"SpO2 "+v.spo2+"%"}],plan:["安静時と動いた後のSpO2を比べて記録する"]});
+  const ws = rs.filter(r=>r.vital&&r.vital.wt);
+  if(ws.length>=2){
+    const a=ws[ws.length-2], b=ws[ws.length-1]; const dw=(parseFloat(b.vital.wt)-parseFloat(a.vital.wt));
+    const dd=Math.max(1,Math.round((parseD(b.date)-parseD(a.date))/86400000));
+    if(dw>=1.5) out.push({id:"v_wt",label:dd+"日で体重が"+dw.toFixed(1)+"kg増加",lv:"hi",score:25,recent:true,ev:[{src:"体重の推移",text:fmtD(a.date)+" "+a.vital.wt+"kg → "+fmtD(b.date)+" "+b.vital.wt+"kg"}],plan:["心不全の悪化を疑い、主治医へ当日中に報告する"]});
+    if(dw<=-0.8) out.push({id:"v_wtd",label:"体重が"+Math.abs(dw).toFixed(1)+"kg減少",lv:"mid",score:12,recent:true,ev:[{src:"体重の推移",text:fmtD(a.date)+" "+a.vital.wt+"kg → "+fmtD(b.date)+" "+b.vital.wt+"kg"}],plan:["体重の下限の目安を主治医と確認する"]});
+  }
+  return out;
+}
+const LV = {hi:"高",mid:"中",lo:"低"};
+const LVCOLOR = {hi:"#c53030",mid:"#d69e2e",lo:"#38a169"};
+function badge(level,total){ return `<span class="badge ${level}"><span class="dot"></span>注意度 ${LV[level]}${total!=null?"・"+total:""}</span>`; }
+
+function summaryText(p){
+  const A=analyze(p);
+  const top=A.hits.slice(0,3).map(h=>h.label);
+  const team=[p.doctor.hosp].concat(p.team.map(t=>t.org+(t.staff?"（"+t.staff+"）":""))).filter(Boolean);
+  const first=sentences(p.episode)[0]||"";
+  let s=`${age(p.birth)}歳の${p.sex}。${p.diseases.join("・")}で${p.doctor.hosp}に通院中。${first}`;
+  if(!/。$/.test(s)) s+="。";
+  s+= top.length? `\n\nいま気をつけたい点は「${top.join("」「")}」です。` : "\n\n大きな心配ごとは見当たらず、安定しています。";
+  const lastR=(p.records||[]).slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+  if(lastR) s+=`\n直近の訪問（${fmtD(lastR.date)}）では${lastR.s}と話されています。`;
+  s+=`\n\n支援チーム：${team.join("、")}。`;
+  return s;
+}
+function reportText(p){
+  const A=analyze(p);
+  const lastR=(p.records||[]).slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+  const lines=[];
+  lines.push(`${p.doctor.hosp}${p.doctor.dept?" "+p.doctor.dept:""}　ご担当の先生`);
+  lines.push("");
+  lines.push(`いつもお世話になっております。${p.name}様（${age(p.birth)}歳）の訪問看護の状況をご報告します。`);
+  lines.push("");
+  lines.push("【最近の様子】");
+  (p.records||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,2).forEach(r=>lines.push(`・${fmtD(r.date)}：${r.o}`));
+  lines.push("");
+  lines.push("【気になっている点】");
+  A.hits.slice(0,3).forEach(h=>lines.push(`・${h.label}（根拠：${h.ev[0].text}）`));
+  if(!A.hits.length) lines.push("・特にありません。");
+  lines.push("");
+  lines.push("【ご相談したいこと】");
+  if(lastR) lines.push(`・${lastR.p}`);
+  lines.push("・今後の対応について、ご指示をいただけますと幸いです。");
+  lines.push("");
+  lines.push(`${fmtLong(iso(TODAY))}　訪問看護ステーション（デモ）　${p.nurse}`);
+  return lines.join("\n");
+}
+function soapDraft(memo,p){
+  const m=z2h(memo);
+  const vit=[];
+  const bp=m.match(/(\d{2,3})\s*[\/／]\s*(\d{2,3})/); if(bp) vit.push(`血圧${bp[1]}/${bp[2]}`);
+  const t=m.match(/(3[5-9](?:\.\d)?)\s*(?:℃|度)/); if(t) vit.push(`体温${t[1]}℃`);
+  const sp=m.match(/(?:SpO2|spo2|サチュ|酸素)\s*(\d{2,3})/); if(sp) vit.push(`SpO2 ${sp[1]}%`);
+  const pl=m.match(/(?:脈|脈拍|P)\s*(\d{2,3})/); if(pl) vit.push(`脈拍${pl[1]}`);
+  const bs=m.match(/(?:血糖|BS)\s*(\d{2,3})/i); if(bs) vit.push(`随時血糖${bs[1]}mg/dL`);
+  const wt=m.match(/(?:体重)\s*(\d{2,3}(?:\.\d)?)/); if(wt) vit.push(`体重${wt[1]}kg`);
+  const quotes=[...m.matchAll(/[「『]([^」』]+)[」』]/g)].map(x=>"「"+x[1]+"」");
+  const rest=m.replace(/[「『][^」』]+[」』]/g,"").split(/[、,。\n\s]+/).map(s=>s.trim()).filter(s=>s&&!/^\d/.test(s)&&!/血圧|体温|SpO2|spo2|脈|血糖|BS|体重|^\d/.test(s));
+  const fake={episode:"",diseases:[],records:[{date:iso(TODAY),s:quotes.join(""),o:rest.join("。"),a:""}]};
+  const hits=RULES.filter(r=>r.re.test(m));
+  const S = quotes.length?quotes.join(""):"（本人・家族の言葉の記載なし。発言をかぎかっこで書くとここに入ります）";
+  const O = [vit.join("、"),rest.join("。")].filter(Boolean).join("。")+"。";
+  const A = hits.length? hits.map(h=>h.label).join("、")+"の可能性。"+(p?"これまでの経過（"+(analyze(p).hits.slice(0,2).map(h=>h.label).join("・")||"安定")+"）と合わせて経過をみる。":"") : "大きな変化はなく、経過は安定。";
+  const Pp = hits.length? hits.flatMap(h=>h.plan.slice(0,1)).join("。")+"。" : "今の支援を続ける。";
+  return {s:S,o:O,a:A,p:Pp,vital:{bp:bp?bp[1]+"/"+bp[2]:undefined,bs:bs?Number(bs[1]):undefined,spo2:sp?Number(sp[1]):undefined,wt:wt?wt[1]:undefined,t:t?t[1]:undefined,pulse:pl?Number(pl[1]):undefined}};
+}
+
+/* ================= 文章から読み取る（デモ版） ================= */
+function parseText(raw){
+  const t=z2h(raw).replace(/\r/g,"");
+  const one=t.replace(/\n/g,"　");
+  const out={found:{},missing:[]};
+  const g=(re,i=1)=>{const m=one.match(re);return m?m[i].trim():"";};
+  out.found.name=g(/氏名[\s　:：]*(.+?)(?=[\s　]*(?:生年月日|男性|女性|性別|住所|$))/);
+  let birth="";
+  let m=one.match(/(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+  if(m) birth=m[1]+"-"+pad(m[2])+"-"+pad(m[3]);
+  else{ m=one.match(/(昭和|平成|令和|大正)\s*(\d{1,2}|元)\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})\s*日/);
+    if(m){ const base={大正:1911,昭和:1925,平成:1988,令和:2018}[m[1]]; const y=base+(m[2]==="元"?1:Number(m[2])); birth=y+"-"+pad(m[3])+"-"+pad(m[4]); } }
+  out.found.birth=birth;
+  out.found.sex=/女性|女児/.test(one)?"女性":/男性|男児/.test(one)?"男性":"";
+  out.found.address=g(/((?:[^\s　、。]{2,4}[都道府県])?[^\s　、。：:]{1,6}?[市郡][^\s　、。]*?\d[\d\-－丁目番地号の]*)/);
+  const dx=g(/(?:疾患名|病名|診断名)[\s　・:：]*(.+?)(?=[、,，\s　]*(?:かかりつけ|主治医|KP|キーパーソン|電話|エピソード|$))/);
+  out.found.diseases=dx?dx.split(/[、,，・]/).map(s=>s.trim()).filter(Boolean):[];
+  out.found.hosp=g(/(?:かかりつけ|主治医|通院先)[\s　・:：]*([^\s　、,，]+?)(?=[、,，\s　]|電話|$)/);
+  out.found.hospTel=g(/(?:かかりつけ|主治医|通院先)[\s\S]*?電話(?:番号)?[\s　:：]*([0-9][0-9\-]{8,})/);
+  out.found.kpName=g(/(?:KP|ＫＰ|キーパーソン)[\s　:：]*([^\s　、,，0-9]+(?:[\s　][^\s　、,，0-9電]+)?)/).replace(/電話.*$/,"").replace(/[（(][^）)]*[)）]?$/,"").trim();
+  out.found.kpTel=g(/(?:KP|ＫＰ|キーパーソン)[^0-9]*?([0-9][0-9\-]{8,})/);
+  out.found.kpRel=g(/(?:KP|キーパーソン)[^\n]*?[（(](父|母|妻|夫|長男|長女|次男|次女|兄|姉|弟|妹|祖母|祖父|息子|娘)[)）]/);
+  out.found.episode=g(/(?:エピソード|経過|生活歴)[\s　:：]*(.+)$/);
+  // 関係機関
+  const team=[];
+  const TYPES="相談支援事業所|居宅介護支援事業所|ケアマネ|就労継続支援[AB]型|放課後等デイサービス|デイサービス|訪問介護|福祉事務所|保健師|学校";
+  const re=new RegExp("("+TYPES+")[、,，\\s　]*([^\\s　、。,]+?)担当([^\\s　、。,]+?)(?:が|は|、|。|さん|氏)","g");
+  let mm; while((mm=re.exec(out.found.episode||one))){ team.push({cat:"welfare",type:mm[1],org:mm[2],staff:mm[3],tel:"",tie:"strong"}); }
+  out.found.team=team;
+  // 経過（年の入った文）
+  out.found.timeline=sentences(out.found.episode).map(s=>{const y=s.match(/(令和|平成|昭和)\s*(\d{1,2}|元)\s*年/);return y?{when:y[0],text:s.replace(/。$/,"")}:null;}).filter(Boolean);
+  if(/現在|最近/.test(out.found.episode||"")){ const cur=sentences(out.found.episode).filter(s=>/現在|最近/.test(s)).map(s=>s.replace(/。$/,"")).join("。"); if(cur) out.found.timeline.push({when:"現在",text:cur}); }
+  const need={name:"氏名",birth:"生年月日",sex:"性別",address:"住所",diseases:"疾患名",hosp:"かかりつけ医",kpName:"キーパーソン",episode:"エピソード"};
+  for(const k in need){ const v=out.found[k]; if(!v||(Array.isArray(v)&&!v.length)) out.missing.push(need[k]); }
+  out.ask=[];
+  if(out.found.kpName&&!out.found.kpRel) out.ask.push("キーパーソンの続柄（父・母・妻など）");
+  out.ask.push("保険の種類（医療保険・介護保険など）","訪問看護指示書の有効期限","訪問の曜日と時間");
+  return out;
+}
+
+/* ================= 画面の道具 ================= */
+const $=s=>document.querySelector(s);
+const view=$("#view");
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2200); }
+function copyText(s){ (navigator.clipboard?navigator.clipboard.writeText(s):Promise.reject()).then(()=>toast("コピーしました"),()=>{const ta=document.createElement("textarea");ta.value=s;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");toast("コピーしました");}catch(e){toast("コピーできませんでした");}ta.remove();}); }
+function av(p,size){ const c=p.color||"#0f7d6f"; const ch=(p.name.split(/[\s　]/)[1]||p.name).charAt(0); return `<div class="av" style="background:${c};${size?`width:${size}px;height:${size}px;font-size:${size*.42}px`:""}">${esc(ch)}</div>`; }
+function telHtml(tel){ if(!tel) return `<span class="muted">未登録</span>`; return `<span class="tel">${esc(tel)}</span><button class="copy" data-copy="${esc(tel)}">コピー</button>`; }
+function nextVisit(p){
+  for(let i=0;i<8;i++){ const x=new Date(TODAY); x.setDate(x.getDate()+i); if(p.days.includes(WD[x.getDay()])) return iso(x); }
+  return null;
+}
+let typingToken=0;
+function typeInto(el,text,speed=14){
+  const my=++typingToken; el.textContent=""; el.classList.add("caret");
+  let i=0; const step=()=>{ if(my!==typingToken){return;} i+=Math.max(1,Math.round(text.length/220)); el.textContent=text.slice(0,i); if(i<text.length) setTimeout(step,speed); else el.classList.remove("caret"); };
+  step();
+}
+function thinking(el,steps,done){
+  el.innerHTML=`<div class="thinking"><i></i><i></i><i></i><span>読み込んでいます…</span></div><div class="steps"></div>`;
+  const box=el.querySelector(".steps"); let i=0;
+  const next=()=>{ if(i<steps.length){ box.insertAdjacentHTML("beforeend",`<div class="step done"><span class="n">✓</span><span>${esc(steps[i])}</span></div>`); i++; setTimeout(next,260);} else setTimeout(done,200); };
+  setTimeout(next,250);
+}
+
+/* ================= 画面切り替え ================= */
+let route={name:"dash"};
+function go(name,arg){ route={name,arg}; render(); window.scrollTo(0,0); if(location.hash!=="#"+name+(arg?"/"+arg:"")) history.replaceState(null,"","#"+name+(arg?"/"+arg:"")); }
+document.addEventListener("click",e=>{
+  const g=e.target.closest("[data-go]"); if(g){ go(g.dataset.go,g.dataset.arg); return; }
+  const c=e.target.closest("[data-copy]"); if(c){ e.stopPropagation(); copyText(c.dataset.copy); return; }
+});
+function render(){
+  document.querySelectorAll(".nav,.bnav button").forEach(b=>b.classList.toggle("on",b.dataset.go===route.name||(route.name==="detail"&&b.dataset.go==="list")));
+  const titles={dash:"今日のようす",list:"利用者一覧",detail:"利用者の詳細",new:"文章から新規登録",docs:"書類の期限",edit:"利用者情報の編集"};
+  $("#pageTitle").textContent=titles[route.name]||"";
+  ({dash:renderDash,list:renderList,detail:renderDetail,new:renderNew,docs:renderDocs,edit:renderEdit}[route.name]||renderDash)();
+}
+
+/* ---------- 今日のようす ---------- */
+function allDocs(){
+  const out=[];
+  DB.patients.forEach(p=>(p.docs||[]).forEach(dc=>out.push({p,name:dc.name,end:dc.end,left:diffDays(dc.end)})));
+  return out.sort((a,b)=>a.left-b.left);
+}
+function renderDash(){
+  const wd=WD[TODAY.getDay()];
+  const todays=DB.patients.filter(p=>p.days.includes(wd)).sort((a,b)=>a.time.localeCompare(b.time));
+  const analyses=DB.patients.map(p=>({p,A:analyze(p)}));
+  const hi=analyses.filter(x=>x.A.level==="hi");
+  const docsSoon=allDocs().filter(x=>x.left<=30);
+  const alerts=[];
+  analyses.forEach(({p,A})=>A.hits.filter(h=>h.recent&&h.lv==="hi").slice(0,1).forEach(h=>alerts.push({p,h})));
+  alerts.sort((a,b)=>b.h.score-a.h.score);
+  const ins={}; DB.patients.forEach(p=>{const k=p.insurance.replace(/（.*$/,"");ins[k]=(ins[k]||0)+1;});
+  view.innerHTML=`
+  <div class="muted small" style="margin-bottom:12px">${fmtLong(iso(TODAY))}（${wd}）</div>
+  <div class="grid g4">
+    <div class="card kpi"><div class="l">利用者</div><div class="v">${DB.patients.length}<small>人</small></div></div>
+    <div class="card kpi"><div class="l">今日の訪問</div><div class="v">${todays.length}<small>件</small></div></div>
+    <div class="card kpi hi"><div class="l">AIが「注意度 高」と判断</div><div class="v">${hi.length}<small>人</small></div></div>
+    <div class="card kpi mid"><div class="l">30日以内に期限の書類</div><div class="v">${docsSoon.length}<small>件</small></div></div>
+  </div>
+  <div class="grid g3" style="margin-top:18px">
+    <div class="aibox"><div class="in">
+      <div class="aihead"><div class="spark">✦</div><b>AIが記録から気づいたこと</b><span class="ainote">直近2週間の記録を全員分読んで抜き出し</span></div>
+      ${alerts.length?alerts.map(({p,h})=>`<div class="alert ${h.lv}" data-go="detail" data-arg="${p.id}"><div class="ico">${h.lv==="hi"?"⚠️":"💡"}</div><div><b>${esc(p.name)}さん：${esc(h.label)}</b><q>${esc(h.ev[0].text)}</q><small class="muted">${esc(h.ev[0].src)}</small></div></div>`).join(""):`<div class="empty">気になる変化は見つかりませんでした</div>`}
+    </div></div>
+    <div class="card">
+      <h2>🚗 今日の訪問 <span class="r">${wd}曜日</span></h2>
+      ${todays.length?todays.map(p=>{const A=analyze(p);return `<div class="visit" data-go="detail" data-arg="${p.id}"><div class="tm">${p.time}</div>${av(p,36)}<div style="flex:1;min-width:0"><b>${esc(p.name)}</b><div class="small muted">${esc(p.nurse)}・${esc(p.diseases[0])}</div></div><span class="badge ${A.level}"><span class="dot"></span>${LV[A.level]}</span></div>`}).join(""):`<div class="empty">今日の訪問予定はありません</div>`}
+    </div>
+  </div>
+  <div class="grid g2" style="margin-top:18px">
+    <div class="card">
+      <h2>📄 期限が近い書類 <span class="r"><a href="#" data-go="docs">すべて見る</a></span></h2>
+      ${docsSoon.slice(0,6).map(x=>docRow(x)).join("")||`<div class="empty">30日以内の期限はありません</div>`}
+    </div>
+    <div class="card">
+      <h2>📊 注意度の分布と保険の内訳</h2>
+      ${["hi","mid","lo"].map(l=>{const n=analyses.filter(x=>x.A.level===l).length;return `<div style="display:flex;align-items:center;gap:10px;margin:8px 0"><span style="width:76px" class="small">注意度 ${LV[l]}</span><div style="flex:1;background:#edf2f1;border-radius:99px;height:14px;overflow:hidden"><i style="display:block;height:100%;width:${n/DB.patients.length*100}%;background:${LVCOLOR[l]};border-radius:99px"></i></div><b style="width:40px;text-align:right">${n}人</b></div>`}).join("")}
+      <div style="margin-top:14px">${Object.entries(ins).map(([k,v])=>`<span class="chip ins">${esc(k)} ${v}人</span>`).join("")}</div>
+      <div class="hint" style="margin:14px 0 0">「注意度」は、エピソードと訪問記録の言葉・バイタルの数字から自動で計算した目安です。最終的な判断は看護師が行います。</div>
+    </div>
+  </div>`;
+}
+function docRow(x){
+  const cls=x.left<0?"hi":x.left<=14?"hi":x.left<=30?"mid":"lo";
+  const label=x.left<0?`${-x.left}日 過ぎ`:x.left===0?"今日まで":`あと${x.left}日`;
+  return `<div class="doc" data-go="detail" data-arg="${x.p.id}">${av(x.p,34)}<div style="flex:1;min-width:0"><b>${esc(x.p.name)}</b><div class="small muted">${esc(x.name)}・${fmtLong(x.end)}まで</div></div><span class="days" style="color:${LVCOLOR[cls]}">${label}</span></div>`;
+}
+
+/* ---------- 一覧 ---------- */
+let listState={f:"all",sort:"risk"};
+function renderList(){
+  const F={all:"すべて",psy:"精神科",child:"小児（18歳未満）",care:"介護保険",nanbyo:"難病",hi:"注意度 高"};
+  let rows=DB.patients.map(p=>({p,A:analyze(p),nv:nextVisit(p)}));
+  rows=rows.filter(({p,A})=>({all:true,psy:/精神/.test(p.insurance),child:age(p.birth)<18,care:/介護/.test(p.insurance),nanbyo:/難病/.test(p.insurance),hi:A.level==="hi"})[listState.f]);
+  rows.sort((a,b)=>listState.sort==="risk"?b.A.total-a.A.total:listState.sort==="kana"?a.p.kana.localeCompare(b.p.kana,"ja"):(a.nv||"9").localeCompare(b.nv||"9"));
+  view.innerHTML=`
+  <div class="filters">
+    ${Object.entries(F).map(([k,v])=>`<button class="fchip ${listState.f===k?"on":""}" data-f="${k}">${v}</button>`).join("")}
+    <span style="margin-left:auto" class="small muted">並び順</span>
+    <select class="sel" id="sortSel"><option value="risk">注意度の高い順</option><option value="kana">ふりがな順</option><option value="next">次の訪問が近い順</option></select>
+    <button class="btn p s" data-go="new">✨ 新規登録</button>
+  </div>
+  <div class="card" style="padding:6px 10px;overflow-x:auto">
+  <table class="t">
+    <thead><tr><th>利用者</th><th class="hide-sp">疾患</th><th class="hide-sp">保険</th><th class="hide-sp">担当</th><th>次の訪問</th><th>AIの注意度</th></tr></thead>
+    <tbody>${rows.map(({p,A,nv})=>`<tr class="row" data-go="detail" data-arg="${p.id}">
+      <td><div class="who">${av(p)}<div><b>${esc(p.name)}</b><small>${esc(p.kana)}・${age(p.birth)}歳・${esc(p.sex)}</small></div></div></td>
+      <td class="hide-sp">${p.diseases.map(x=>`<span class="chip dx">${esc(x)}</span>`).join("")}</td>
+      <td class="hide-sp"><span class="chip ins">${esc(p.insurance.replace(/（(.*)）/,"・$1"))}</span></td>
+      <td class="hide-sp">${esc(p.nurse)}</td>
+      <td>${nv?fmtD(nv)+" "+p.time:"—"}</td>
+      <td><div style="display:flex;align-items:center;gap:8px">${badge(A.level)}<div class="meter hide-sp"><i style="width:${A.total}%;background:${LVCOLOR[A.level]}"></i></div></div></td>
+    </tr>`).join("")||`<tr><td colspan="6" class="empty">あてはまる利用者はいません</td></tr>`}</tbody>
+  </table></div>`;
+  $("#sortSel").value=listState.sort;
+  $("#sortSel").onchange=e=>{listState.sort=e.target.value;renderList();};
+  view.querySelectorAll("[data-f]").forEach(b=>b.onclick=()=>{listState.f=b.dataset.f;renderList();});
+}
+
+/* ---------- 詳細 ---------- */
+let detailTab="over";
+function renderDetail(){
+  const p=P(route.arg); if(!p){ go("list"); return; }
+  const A=analyze(p);
+  view.innerHTML=`
+  <div class="card">
+    <div class="phead">${av(p)}<div><div class="kana">${esc(p.kana)}</div><h2>${esc(p.name)} さん</h2>
+      <div class="small muted">${fmtLong(p.birth)}（${wareki(p.birth)}）生・${age(p.birth)}歳・${esc(p.sex)}</div>
+      <div style="margin-top:6px">${p.diseases.map(x=>`<span class="chip dx">${esc(x)}</span>`).join("")}<span class="chip ins">${esc(p.insurance)}</span>${p.welfare?`<span class="chip">${esc(p.welfare)}</span>`:""}</div></div>
+      <div class="acts">${badge(A.level,A.total)}<button class="btn s" data-go="edit" data-arg="${p.id}">✏️ 編集</button><button class="btn s" id="printBtn">🖨 フェイスシート印刷</button></div>
+    </div>
+  </div>
+  <div class="tabs">
+    ${[["over","概要"],["ai","✦ AI分析"],["team","支援チーム"],["rec","記録・経過"],["write","訪問記録を書く"]].map(([k,v])=>`<button class="tab ${detailTab===k?"on":""}" data-tab="${k}">${v}</button>`).join("")}
+  </div>
+  <div id="tabBody"></div>
+  ${faceSheet(p)}`;
+  view.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{detailTab=b.dataset.tab;renderDetail();});
+  $("#printBtn").onclick=()=>window.print();
+  ({over:tabOver,ai:tabAI,team:tabTeam,rec:tabRec,write:tabWrite}[detailTab])(p,A);
+}
+function tabOver(p,A){
+  const nv=nextVisit(p);
+  $("#tabBody").innerHTML=`
+  <div class="grid g3">
+    <div class="grid" style="gap:18px">
+      <div class="aibox"><div class="in">
+        <div class="aihead"><div class="spark">✦</div><b>AIのひとことまとめ</b><button class="btn s" id="regen" style="margin-left:auto">作り直す</button></div>
+        <div id="sum" class="typing"></div>
+      </div></div>
+      <div class="card"><h2>👤 基本情報</h2>
+        <dl class="fs">
+          <dt>住所</dt><dd>${esc(p.address)}</dd>
+          <dt>保険</dt><dd>${esc(p.insurance)}${p.welfare?"／"+esc(p.welfare):""}</dd>
+          <dt>かかりつけ</dt><dd><b>${esc(p.doctor.hosp)}</b> ${esc(p.doctor.dept||"")}<br>${telHtml(p.doctor.tel)}</dd>
+          <dt>キーパーソン</dt><dd><b>${esc(p.kp.name)}</b>（${p.kp.rel?esc(p.kp.rel):`<span style="color:var(--mid)">続柄 未入力</span>`}）<br>${telHtml(p.kp.tel)}</dd>
+          <dt>エピソード</dt><dd>${esc(p.episode)}</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="grid" style="gap:18px;align-content:start">
+      <div class="card"><h2>🚗 訪問</h2>
+        <dl class="fs"><dt>曜日</dt><dd>毎週 ${p.days.join("・")}</dd><dt>時間</dt><dd>${p.time}〜</dd><dt>担当</dt><dd>${esc(p.nurse)}</dd><dt>次の訪問</dt><dd><b>${nv?fmtD(nv):"—"}</b></dd></dl>
+      </div>
+      <div class="card"><h2>📄 書類</h2>
+        ${(p.docs||[]).map(dc=>{const l=diffDays(dc.end);const c=l<0||l<=14?"hi":l<=30?"mid":"lo";return `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)"><span class="small">${esc(dc.name)}<br><span class="muted">${fmtLong(dc.end)}まで</span></span><b style="color:${LVCOLOR[c]};white-space:nowrap">${l<0?(-l)+"日 過ぎ":"あと"+l+"日"}</b></div>`}).join("")||`<div class="muted small">未登録</div>`}
+        <div style="margin-top:10px" class="small">今月の計画書：${p.monthly.plan?"✅ 提出済み":"⬜ まだ"}<br>今月の報告書：${p.monthly.report?"✅ 提出済み":"⬜ まだ"}</div>
+      </div>
+      ${vitalChart(p)}
+    </div>
+  </div>`;
+  const run=()=>typeInto($("#sum"),summaryText(p));
+  run(); $("#regen").onclick=run;
+}
+function vitalChart(p){
+  const rs=(p.records||[]).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  let key=null,label="",unit="";
+  if(rs.some(r=>r.vital&&r.vital.wt)){key="wt";label="体重";unit="kg";}
+  else if(rs.some(r=>r.vital&&r.vital.bs)){key="bs";label="随時血糖";unit="mg/dL";}
+  else if(rs.some(r=>r.vital&&r.vital.bp)){key="bp";label="血圧（上）";unit="mmHg";}
+  if(!key) return "";
+  const pts=rs.filter(r=>r.vital&&r.vital[key]).map(r=>({d:r.date,v:key==="bp"?Number(String(r.vital.bp).split("/")[0]):Number(r.vital[key])}));
+  if(pts.length<2) return "";
+  const W=300,H=120,pd=24; const vs=pts.map(x=>x.v); let mn=Math.min(...vs),mx=Math.max(...vs); if(mx-mn<1){mx+=1;mn-=1;} const r=(mx-mn)*.2; mn-=r; mx+=r;
+  const X=i=>pd+i*(W-pd*2)/(pts.length-1), Y=v=>H-pd-(v-mn)/(mx-mn)*(H-pd*2);
+  const path=pts.map((q,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(q.v).toFixed(1)).join(" ");
+  const up=pts[pts.length-1].v-pts[0].v;
+  return `<div class="card"><h2>📈 ${label}の推移</h2>
+  <svg viewBox="0 0 ${W} ${H}" class="spark-chart" role="img" aria-label="${label}の推移">
+    <path d="${path}" fill="none" stroke="#0f7d6f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map((q,i)=>`<circle cx="${X(i)}" cy="${Y(q.v)}" r="4.5" fill="#fff" stroke="#0f7d6f" stroke-width="2.5"/><text x="${X(i)}" y="${Y(q.v)-10}" font-size="12" text-anchor="middle" fill="#1d2b2a" font-weight="700">${q.v}</text><text x="${X(i)}" y="${H-4}" font-size="11" text-anchor="middle" fill="#5b6d6b">${fmtD(q.d).replace(/（.*/,"")}</text>`).join("")}
+  </svg><div class="small muted">はじめの記録から ${up>0?"+":""}${Math.round(up*10)/10}${unit}</div></div>`;
+}
+function tabAI(p,A){
+  $("#tabBody").innerHTML=`
+  <div class="aibox"><div class="in" id="aiIn"></div></div>`;
+  const srcCount=1+(p.records||[]).length;
+  thinking($("#aiIn"),[`エピソードと訪問記録 ${srcCount}件を読み込み`,"心配な言葉とバイタルの数字を照合",`${A.hits.length}つの気になる点を根拠つきで整理`,"看護計画と主治医への報告の下書きを作成"],()=>{
+    $("#aiIn").innerHTML=`
+    <div class="aihead"><div class="spark">✦</div><b>AI分析の結果</b>${badge(A.level,A.total)}<span class="ainote">根拠となった記録の文をそのまま示しています</span></div>
+    <div class="grid g2" style="margin-top:10px">
+      <div>
+        <h3 style="font-size:16px;margin:4px 0 10px">⚠️ 気になる点（根拠つき）</h3>
+        ${A.hits.map(h=>`<div class="risk"><div class="rh"><span class="badge ${h.lv}"><span class="dot"></span>${LV[h.lv]}</span><b>${esc(h.label)}</b>${h.recent?`<span class="chip">直近2週間</span>`:""}</div>
+          ${h.ev.map(e=>`<div class="ev-quote"><small>${esc(e.src)}</small>${esc(e.text)}</div>`).join("")}</div>`).join("")||`<div class="empty">気になる点は見つかりませんでした</div>`}
+      </div>
+      <div>
+        <h3 style="font-size:16px;margin:4px 0 10px">📝 看護計画の案</h3>
+        <div class="card" style="box-shadow:none">
+          <b>目標の案</b>
+          <p style="margin:6px 0 12px">${esc(goalText(p,A))}</p>
+          <b>具体的な支援の案</b>
+          <ul class="plan">${[...new Set(A.hits.flatMap(h=>h.plan))].slice(0,8).map(x=>`<li>${esc(x)}</li>`).join("")||"<li>今の支援を続ける</li>"}</ul>
+        </div>
+        <h3 style="font-size:16px;margin:18px 0 10px">✉️ 主治医への報告（下書き）<button class="btn s" id="cpRep" style="float:right">コピー</button></h3>
+        <div class="card typing" style="box-shadow:none;font-size:14px" id="rep"></div>
+        <h3 style="font-size:16px;margin:18px 0 10px">✅ 次の訪問で確かめること</h3>
+        <div class="card" style="box-shadow:none">${checkList(p,A).map(x=>`<label style="display:flex;gap:8px;margin:4px 0;cursor:pointer"><input type="checkbox"> ${esc(x)}</label>`).join("")}</div>
+      </div>
+    </div>
+    <div class="hint" style="margin:16px 0 0">デモ版のAIは、画面の中の決まりで記録を読んで動いています。本番では生成AIにつなぎ、自由な文章の理解や要約の精度を高められます。判断の最終責任は看護師にあります。</div>`;
+    const rep=reportText(p); typeInto($("#rep"),rep,10);
+    $("#cpRep").onclick=()=>copyText(rep);
+  });
+}
+function goalText(p,A){
+  const ids=A.hits.map(h=>h.id);
+  if(ids.includes("suicide")) return "安全が守られ、つらい気持ちを支援者に話せる。";
+  if(ids.includes("hf")||ids.includes("v_wt")) return "体重とむくみを自分で確かめ、悪くなる前に連絡できる。再入院を防ぐ。";
+  if(ids.includes("mania")) return "睡眠と生活のリズムを保ち、大きな浪費や再入院を防ぐ。";
+  if(ids.includes("alcohol")) return "飲酒の量を自分で把握し、血糖と生活リズムを整える。再入院を防ぐ。";
+  if(ids.includes("swallow")) return "肺炎を防ぎ、本人と家族が安心して在宅生活を続けられる。";
+  if(ids.includes("caregiver")) return "本人の体調を保ちつつ、家族が休める時間をつくる。";
+  return "今の安定した生活を続け、本人の望む次の一歩を応援する。";
+}
+function checkList(p,A){
+  const m={alcohol:"飲んだ量と時間（記録表を見せてもらう）",glucose:"血糖値・のどの渇き・だるさ",meds:"残薬の数",readmit:"再発のサイン（睡眠・表情・服薬）",hf:"体重・むくみ・息切れ",v_wt:"体重（前回との差）",mania:"睡眠時間と買い物の様子",suicide:"気持ちのつらさ・安全の確認",weight:"体重と食事の量",seizure:"発作の回数と長さ",swallow:"むせの回数・体温・SpO2",caregiver:"家族の体調と睡眠",sleep:"睡眠のリズム",social:"本人のやりたいこと・小さな目標",v_bs:"血糖値の再測定",v_spo2:"SpO2（安静時・動いた後）"};
+  const out=[...new Set(A.hits.map(h=>m[h.id]).filter(Boolean))];
+  out.push("バイタル（血圧・脈拍・体温）");
+  return out.slice(0,7);
+}
+function tabTeam(p){
+  $("#tabBody").innerHTML=`
+  <div class="grid g3">
+    <div class="card"><h2>🕸 支援チームの関係図 <span class="r">情報から自動で描きます</span></h2>${ecomap(p)}
+      <div class="legend" style="margin-top:8px">
+        <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#4a5568" stroke-width="5"/></svg>強いつながり</span>
+        <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#4a5568" stroke-width="2"/></svg>ふつう</span>
+        <span><svg width="34" height="10"><line x1="0" y1="5" x2="34" y2="5" stroke="#4a5568" stroke-width="2" stroke-dasharray="4 4"/></svg>弱い</span>
+        <span><span class="sw" style="background:#fbd38d"></span>家族</span><span><span class="sw" style="background:#bee3f8"></span>医療</span><span><span class="sw" style="background:#c6f6d5"></span>福祉</span><span><span class="sw" style="background:#e9d8fd"></span>行政</span><span><span class="sw" style="background:#fefcbf"></span>学校・職場</span>
+      </div>
+    </div>
+    <div class="card"><h2>📇 連絡先</h2>
+      ${contactRows(p).map(c=>`<div style="padding:10px 0;border-bottom:1px solid var(--line)"><div class="small muted">${esc(c.type)}</div><b>${esc(c.name)}</b><div>${telHtml(c.tel)}</div></div>`).join("")}
+    </div>
+  </div>`;
+}
+function contactRows(p){
+  return [{type:"かかりつけ医",name:p.doctor.hosp+(p.doctor.dept?" "+p.doctor.dept:""),tel:p.doctor.tel},{type:"キーパーソン"+(p.kp.rel?"（"+p.kp.rel+"）":""),name:p.kp.name,tel:p.kp.tel}]
+    .concat(p.team.map(t=>({type:t.type,name:t.org+(t.staff?"　"+t.staff:""),tel:t.tel})));
+}
+function ecomap(p){
+  const W=640,H=440,cx=W/2,cy=H/2;
+  const nodes=[
+    {cat:"family",l1:p.kp.rel||"キーパーソン",l2:p.kp.name,tie:"strong"},
+    {cat:"medical",l1:"かかりつけ",l2:p.doctor.hosp,tie:"strong"},
+    {cat:"self",l1:"訪問看護",l2:"当ステーション",tie:"strong"}
+  ].concat(p.team.map(t=>({cat:t.cat,l1:t.type,l2:t.org+(t.staff?" "+t.staff:""),tie:t.tie})));
+  const COL={family:["#fbd38d","#c05621"],medical:["#bee3f8","#2b6cb0"],welfare:["#c6f6d5","#2f855a"],gov:["#e9d8fd","#6b46c1"],school:["#fefcbf","#b7791f"],work:["#fefcbf","#b7791f"],self:["#b2f5ea","#0f7d6f"]};
+  const R=165;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="支援チームの関係図">`;
+  const pos=nodes.map((n,i)=>{const a=-Math.PI/2+i*2*Math.PI/nodes.length;return {x:cx+R*1.25*Math.cos(a),y:cy+R*Math.sin(a)};});
+  nodes.forEach((n,i)=>{const q=pos[i]; const w=n.tie==="strong"?5:2; const da=n.tie==="weak"?'stroke-dasharray="6 6"':"";
+    svg+=`<line x1="${cx}" y1="${cy}" x2="${q.x}" y2="${q.y}" stroke="#718096" stroke-width="${w}" ${da} stroke-linecap="round"/>`;});
+  nodes.forEach((n,i)=>{const q=pos[i]; const [bg,fg]=COL[n.cat]||COL.welfare;
+    const l2=n.l2.length>11?n.l2.slice(0,11)+"…":n.l2;
+    svg+=`<g><rect x="${q.x-78}" y="${q.y-30}" width="156" height="60" rx="14" fill="${bg}" stroke="${fg}" stroke-width="1.5"/><text x="${q.x}" y="${q.y-6}" text-anchor="middle" font-size="12" fill="${fg}" font-weight="700">${esc(n.l1)}</text><text x="${q.x}" y="${q.y+14}" text-anchor="middle" font-size="14" fill="#1d2b2a" font-weight="700">${esc(l2)}</text></g>`;});
+  svg+=`<circle cx="${cx}" cy="${cy}" r="52" fill="${p.color||"#0f7d6f"}"/><text x="${cx}" y="${cy-4}" text-anchor="middle" font-size="16" fill="#fff" font-weight="700">${esc(p.name.split(/[\s　]/).pop())}さん</text><text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="12" fill="#fff">${age(p.birth)}歳</text></svg>`;
+  return svg;
+}
+function tabRec(p){
+  const items=[...(p.timeline||[]).map(t=>({k:"tl",...t})),...(p.records||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>({k:"rec",...r}))];
+  $("#tabBody").innerHTML=`
+  <div class="grid g2">
+    <div class="card"><h2>🩺 訪問記録 <span class="r">新しい順</span></h2>
+      ${(p.records||[]).length?`<div class="tl">${(p.records||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(r=>`<div class="ev rec"><div class="w">${fmtLong(r.date)}（${WD[parseD(r.date).getDay()]}）・${esc(r.nurse)}</div>
+        <div class="soap"><span class="k S">S</span><div>${esc(r.s)}</div><span class="k O">O</span><div>${esc(r.o)}</div><span class="k A">A</span><div>${esc(r.a)}</div><span class="k P">P</span><div>${esc(r.p)}</div></div></div>`).join("")}</div>`:`<div class="empty">まだ記録がありません。「訪問記録を書く」から入れてみてください。</div>`}
+    </div>
+    <div class="card"><h2>🕰 これまでの経過</h2>
+      <div class="tl">${(p.timeline||[]).map(t=>`<div class="ev"><div class="w">${esc(t.when)}</div><div>${esc(t.text)}</div></div>`).join("")||`<div class="muted">未登録</div>`}</div>
+    </div>
+  </div>`;
+}
+function tabWrite(p){
+  const sample=p.id==="p1"?"BP150/90 血糖230 「昨日も焼酎飲んだ。眠れない」 残薬あり 表情暗め":"BP128/76 体温36.5℃ 「最近は落ち着いている」 表情おだやか";
+  $("#tabBody").innerHTML=`
+  <div class="grid g2">
+    <div class="card"><h2>📝 メモを書くだけ</h2>
+      <div class="hint">箇条書きのメモでOK。数字はバイタルに、かぎかっこ「」は本人の言葉（S）に、自動で振り分けます。</div>
+      <textarea class="ta" id="memo" placeholder="例：${esc(sample)}"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn s" id="smp">見本のメモを入れる</button><button class="btn ai" id="mk" style="margin-left:auto">✦ SOAPに整える</button></div>
+    </div>
+    <div class="aibox"><div class="in" id="soapOut"><div class="aihead"><div class="spark">✦</div><b>SOAPの下書き</b></div><div class="empty">左にメモを書いて「SOAPに整える」を押してください</div></div></div>
+  </div>`;
+  $("#smp").onclick=()=>{$("#memo").value=sample;};
+  $("#mk").onclick=()=>{
+    const memo=$("#memo").value.trim(); if(!memo){toast("メモを入れてください");return;}
+    const out=$("#soapOut");
+    thinking(out,["数字をバイタルとして読み取り","本人の言葉を S に分類","これまでの記録と照らして評価","次の対応を提案"],()=>{
+      const r=soapDraft(memo,p);
+      out.innerHTML=`<div class="aihead"><div class="spark">✦</div><b>SOAPの下書き</b><span class="ainote">直してから保存できます</span></div>
+      <div class="form">${["s","o","a","p"].map(k=>`<div class="full"><label><span class="k ${k.toUpperCase()}" style="display:inline-block;width:24px;height:22px;line-height:22px;color:#fff;border-radius:5px;text-align:center;margin-right:6px">${k.toUpperCase()}</span>${{s:"本人・家族の言葉",o:"観察・バイタル",a:"評価",p:"計画"}[k]}</label><textarea id="w_${k}" class="ok">${esc(r[k])}</textarea></div>`).join("")}</div>
+      <div style="display:flex;gap:8px;margin-top:12px"><button class="btn p" id="saveRec" style="margin-left:auto">この内容で記録を保存</button></div>`;
+      $("#saveRec").onclick=()=>{
+        const vital={}; Object.entries(r.vital).forEach(([k,v])=>{if(v!==undefined)vital[k]=v;});
+        p.records=p.records||[]; p.records.push({date:iso(TODAY),nurse:p.nurse,vital,s:$("#w_s").value,o:$("#w_o").value,a:$("#w_a").value,p:$("#w_p").value});
+        save(); toast("記録を保存しました。AI分析にも反映されます"); detailTab="rec"; renderDetail();
+      };
+    });
+  };
+}
+function faceSheet(p){
+  const A=analyze(p);
+  return `<div class="facesheet"><h1>フェイスシート　${esc(p.name)} 様</h1>
+  <p style="text-align:right">${fmtLong(iso(TODAY))} 出力</p>
+  <table>
+  <tr><th>氏名（ふりがな）</th><td>${esc(p.name)}（${esc(p.kana)}）</td></tr>
+  <tr><th>生年月日・年齢・性別</th><td>${fmtLong(p.birth)}（${wareki(p.birth)}）・${age(p.birth)}歳・${esc(p.sex)}</td></tr>
+  <tr><th>住所</th><td>${esc(p.address)}</td></tr>
+  <tr><th>保険</th><td>${esc(p.insurance)}${p.welfare?"／"+esc(p.welfare):""}</td></tr>
+  <tr><th>疾患名</th><td>${esc(p.diseases.join("、"))}</td></tr>
+  <tr><th>かかりつけ医</th><td>${esc(p.doctor.hosp)} ${esc(p.doctor.dept||"")}　TEL ${esc(p.doctor.tel||"")}</td></tr>
+  <tr><th>キーパーソン</th><td>${esc(p.kp.name)}（${esc(p.kp.rel||"続柄 未入力")}）　TEL ${esc(p.kp.tel||"")}</td></tr>
+  <tr><th>関係機関</th><td>${p.team.map(t=>esc(t.type+"："+t.org+(t.staff?" "+t.staff:"")+(t.tel?" TEL "+t.tel:""))).join("<br>")||"—"}</td></tr>
+  <tr><th>訪問</th><td>毎週 ${p.days.join("・")}　${p.time}〜　担当 ${esc(p.nurse)}</td></tr>
+  <tr><th>エピソード</th><td>${esc(p.episode)}</td></tr>
+  <tr><th>現在の注意点</th><td>${A.hits.slice(0,4).map(h=>esc(h.label)).join("、")||"特になし"}</td></tr>
+  </table></div>`;
+}
+
+/* ---------- 新規登録（文章から） ---------- */
+const SAMPLE_NEW="氏名　嬉野ティラミス　生年月日　平成12年8月15日　女性　嬉野市嬉野町大字下宿乙2468\n疾患名・うつ病、不安障害、かかりつけ・うれしのメンタルクリニック、電話番号0120-123-456\nKP嬉野ほうじ茶（母）　電話番号　0120-123-789\nエピソード　令和6年に職場の人間関係から不眠となり休職。令和7年に訪問看護導入。最近は眠れない日が増え、朝起きられないことが多い。相談支援事業所、はるかぜ担当マシュマロが週1回連絡をとっている。";
+const SAMPLE_RUSK="氏名　西末ラスク　生年月日1950年1月1日　男性　佐賀市蓮池町大字蓮池315-1\n疾患名・境界性パーソナリティ障害、糖尿病、かかりつけ・肥前精神医療センター、電話番号0120-999-999\nKP西末まろ　電話番号　0120-111-111\nエピソード　令和5年に訪問看護導入。そこから入退院を繰り返し、現在も訪問看護継続中。就労には結びつかず最近は飲酒も増えてきている。相談支援事業所、りんく担当チョコが現段階でも支持をしている。";
+let parsed=null;
+function renderNew(){
+  view.innerHTML=`
+  <div class="hint">✨ 紹介状やメモの文章を貼り付けるだけで、AIが項目に振り分けて登録します。電話で聞き取ったメモでも大丈夫です。</div>
+  <div class="grid g2">
+    <div class="card"><h2>① 文章を貼り付ける</h2>
+      <textarea class="ta" id="raw" style="min-height:260px" placeholder="ここに紹介の文章やメモを貼り付けます"></textarea>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn s" id="s1">見本①（新しい方）</button>
+        <button class="btn s" id="s2">見本②（西末ラスクさん）</button>
+        <button class="btn ai" id="doParse" style="margin-left:auto">✦ AIで読み取る</button>
+      </div>
+    </div>
+    <div class="aibox"><div class="in" id="pOut"><div class="aihead"><div class="spark">✦</div><b>② 読み取り結果</b></div><div class="empty">左に文章を入れて「AIで読み取る」を押してください</div></div></div>
+  </div>
+  <div id="formArea"></div>`;
+  $("#s1").onclick=()=>{$("#raw").value=SAMPLE_NEW;};
+  $("#s2").onclick=()=>{$("#raw").value=SAMPLE_RUSK;};
+  $("#doParse").onclick=()=>{
+    const raw=$("#raw").value.trim(); if(!raw){toast("文章を入れてください");return;}
+    parsed=parseText(raw);
+    const f=parsed.found;
+    const dup=DB.patients.find(p=>p.name.replace(/[\s　]/g,"")===String(f.name).replace(/[\s　]/g,"")&&(!f.birth||p.birth===f.birth));
+    const count=["name","birth","sex","address","hosp","hospTel","kpName","kpTel","episode"].filter(k=>f[k]).length+(f.diseases.length?1:0)+f.team.length;
+    thinking($("#pOut"),["文章を文に分けて読み込み","氏名・生年月日・住所などを特定"+(/[昭平令大]/.test(raw)?"（和暦を西暦に変換）":""),"疾患名・かかりつけ・キーパーソンを抽出",`エピソードから関係機関 ${f.team.length}件・経過 ${f.timeline.length}件を抽出`,"登録済みの利用者と重複していないか照合"],()=>{
+      $("#pOut").innerHTML=`<div class="aihead"><div class="spark">✦</div><b>② 読み取り結果</b><span class="ainote">${count}項目を読み取りました</span></div>
+      ${dup?`<div class="alert hi" data-go="detail" data-arg="${dup.id}"><div class="ico">🔁</div><div><b>すでに登録されている方かもしれません</b><q>${esc(dup.name)}さん（${fmtLong(dup.birth)}生）と氏名・生年月日が一致しました</q><small class="muted">押すとその方の画面を開きます</small></div></div>`:""}
+      ${parsed.missing.length?`<div class="alert mid"><div class="ico">❓</div><div><b>文章に見つからなかった項目</b><q>${esc(parsed.missing.join("、"))}</q></div></div>`:`<div class="alert lo"><div class="ico">✅</div><div><b>基本の項目はすべて読み取れました</b></div></div>`}
+      <div class="alert mid"><div class="ico">📝</div><div><b>登録の前に確かめたいこと</b><q>${esc(parsed.ask.join("、"))}</q></div></div>
+      ${f.team.length?`<div class="small" style="margin-top:8px"><b>エピソードから見つけた関係機関</b><br>${f.team.map(t=>`<span class="chip">${esc(t.type)}：${esc(t.org)}（担当 ${esc(t.staff)}）</span>`).join("")}</div>`:""}
+      ${f.timeline.length?`<div class="small" style="margin-top:8px"><b>経過として整理</b><br>${f.timeline.map(t=>`<span class="chip">${esc(t.when)}：${esc(t.text.slice(0,24))}${t.text.length>24?"…":""}</span>`).join("")}</div>`:""}`;
+      const draft={id:"n"+Date.now(),name:f.name,kana:"",birth:f.birth,sex:f.sex,address:f.address,insurance:"",welfare:"",diseases:f.diseases,
+        doctor:{hosp:f.hosp,dept:"",tel:f.hospTel},kp:{name:f.kpName,rel:f.kpRel,tel:f.kpTel},team:f.team,episode:f.episode,
+        days:[],time:"10:00",nurse:"看護師A",color:["#2b6cb0","#d53f8c","#dd6b20","#319795","#805ad5","#2f855a"][DB.patients.length%6],docs:[],monthly:{plan:false,report:false},timeline:f.timeline,records:[]};
+      renderForm($("#formArea"),draft,true,dup);
+    });
+  };
+}
+function renderForm(area,p,isNew,dup){
+  const st=(v)=>isNew?(v&&String(v).length?"ok":"warn"):"";
+  area.innerHTML=`<div class="card" style="margin-top:18px"><h2>③ 内容を確かめて登録 ${isNew?`<span class="r"><span class="sw" style="background:#effaf5;border:1px solid #7fd1a8"></span> 読み取れた　<span class="sw" style="background:#fffaeb;border:1px solid #f6c35b"></span> 入力してください</span>`:""}</h2>
+  <div class="form">
+    <div><label>氏名</label><input id="f_name" class="${st(p.name)}" value="${esc(p.name)}"></div>
+    <div><label>ふりがな</label><input id="f_kana" class="${st(p.kana)}" value="${esc(p.kana)}" placeholder="例：うれしの てぃらみす"></div>
+    <div><label>生年月日 ${p.birth?`<span class="muted">（${wareki(p.birth)}・${age(p.birth)}歳）</span>`:""}</label><input id="f_birth" type="date" class="${st(p.birth)}" value="${esc(p.birth)}"></div>
+    <div><label>性別</label><select id="f_sex" class="${st(p.sex)}"><option value="">選んでください</option>${["男性","女性","その他"].map(x=>`<option ${p.sex===x?"selected":""}>${x}</option>`).join("")}</select></div>
+    <div class="full"><label>住所</label><input id="f_address" class="${st(p.address)}" value="${esc(p.address)}"></div>
+    <div><label>疾患名（「、」で区切る）</label><input id="f_dx" class="${st(p.diseases.join(""))}" value="${esc(p.diseases.join("、"))}"></div>
+    <div><label>保険の種類</label><select id="f_ins" class="${st(p.insurance)}"><option value="">選んでください</option>${["医療保険（精神科訪問看護）","医療保険","医療保険（小児）","医療保険（指定難病）","介護保険（要支援）","介護保険（要介護1）","介護保険（要介護2）","介護保険（要介護3）","介護保険（要介護4）","介護保険（要介護5）"].map(x=>`<option ${p.insurance===x?"selected":""}>${x}</option>`).join("")}</select></div>
+    <div><label>かかりつけ医療機関</label><input id="f_hosp" class="${st(p.doctor.hosp)}" value="${esc(p.doctor.hosp)}"></div>
+    <div><label>かかりつけの電話番号</label><input id="f_htel" class="${st(p.doctor.tel)}" value="${esc(p.doctor.tel)}"></div>
+    <div><label>キーパーソン</label><input id="f_kp" class="${st(p.kp.name)}" value="${esc(p.kp.name)}"></div>
+    <div style="display:grid;grid-template-columns:1fr 1.4fr;gap:10px"><div><label>続柄</label><input id="f_kprel" class="${st(p.kp.rel)}" value="${esc(p.kp.rel)}" placeholder="例：母"></div><div><label>電話番号</label><input id="f_kptel" class="${st(p.kp.tel)}" value="${esc(p.kp.tel)}"></div></div>
+    <div><label>訪問の曜日</label><div id="f_days" style="display:flex;gap:6px;flex-wrap:wrap">${["月","火","水","木","金","土","日"].map(x=>`<button type="button" class="fchip ${p.days.includes(x)?"on":""}" data-day="${x}">${x}</button>`).join("")}</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label>時間</label><input id="f_time" type="time" value="${esc(p.time)}"></div><div><label>担当</label><select id="f_nurse">${["看護師A","看護師B","看護師C"].map(x=>`<option ${p.nurse===x?"selected":""}>${x}</option>`).join("")}</select></div></div>
+    <div><label>訪問看護指示書の期限</label><input id="f_shiji" type="date" class="${st((p.docs[0]||{}).end)}" value="${esc((p.docs.find(x=>/指示書/.test(x.name))||{}).end||"")}"></div>
+    <div class="full"><label>エピソード</label><textarea id="f_ep" class="${st(p.episode)}">${esc(p.episode)}</textarea></div>
+  </div>
+  <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end">
+    ${isNew?"":`<button class="btn" data-go="detail" data-arg="${p.id}">やめる</button>`}
+    <button class="btn p" id="f_save">${isNew?(dup?"重複を承知で登録する":"この内容で登録する"):"保存する"}</button>
+  </div></div>`;
+  area.querySelectorAll("[data-day]").forEach(b=>b.onclick=()=>b.classList.toggle("on"));
+  area.querySelectorAll("input,select,textarea").forEach(el=>el.addEventListener("input",()=>{el.classList.remove("warn");if(el.value)el.classList.add("ok");}));
+  if(isNew) area.scrollIntoView({behavior:"smooth",block:"start"});
+  $("#f_save").onclick=()=>{
+    const v=id=>$("#"+id).value.trim();
+    if(!v("f_name")){toast("氏名を入れてください");$("#f_name").focus();return;}
+    if(!v("f_birth")){toast("生年月日を入れてください");$("#f_birth").focus();return;}
+    p.name=v("f_name"); p.kana=v("f_kana")||p.name; p.birth=v("f_birth"); p.sex=v("f_sex"); p.address=v("f_address");
+    p.diseases=v("f_dx").split(/[、,，・]/).map(s=>s.trim()).filter(Boolean); p.insurance=v("f_ins")||"未選択";
+    p.doctor={...p.doctor,hosp:v("f_hosp"),tel:v("f_htel")}; p.kp={name:v("f_kp"),rel:v("f_kprel"),tel:v("f_kptel")};
+    p.days=[...area.querySelectorAll("[data-day].on")].map(b=>b.dataset.day); p.time=v("f_time")||"10:00"; p.nurse=v("f_nurse"); p.episode=v("f_ep");
+    const sj=v("f_shiji"); p.docs=(p.docs||[]).filter(x=>!/指示書/.test(x.name)); if(sj) p.docs.unshift({name:/精神/.test(p.insurance)?"精神科訪問看護指示書":"訪問看護指示書",end:sj});
+    if(isNew) DB.patients.push(p);
+    save(); toast(isNew?"登録しました。AI分析も済んでいます":"保存しました"); detailTab=isNew?"ai":"over"; go("detail",p.id);
+  };
+}
+function renderEdit(){ const p=P(route.arg); if(!p){go("list");return;} view.innerHTML=`<div id="formArea"></div>`; renderForm($("#formArea"),p,false); }
+
+/* ---------- 書類の期限 ---------- */
+function renderDocs(){
+  const ds=allDocs();
+  const notPlan=DB.patients.filter(p=>!p.monthly.plan), notRep=DB.patients.filter(p=>!p.monthly.report);
+  view.innerHTML=`
+  <div class="grid g2">
+    <div class="card"><h2>📄 書類の有効期限 <span class="r">期限の近い順</span></h2>${ds.map(docRow).join("")||`<div class="empty">登録がありません</div>`}</div>
+    <div class="grid" style="gap:18px;align-content:start">
+      <div class="card"><h2>🗂 今月の訪問看護計画書 <span class="r">まだ ${notPlan.length}人</span></h2>${notPlan.map(p=>`<div class="doc" data-go="detail" data-arg="${p.id}">${av(p,34)}<b style="flex:1">${esc(p.name)}</b><span class="badge mid">まだ</span></div>`).join("")||`<div class="empty">全員提出済みです 🎉</div>`}</div>
+      <div class="card"><h2>🗂 今月の訪問看護報告書 <span class="r">まだ ${notRep.length}人</span></h2>${notRep.map(p=>`<div class="doc" data-go="detail" data-arg="${p.id}">${av(p,34)}<b style="flex:1">${esc(p.name)}</b><span class="badge mid">まだ</span></div>`).join("")||`<div class="empty">全員提出済みです 🎉</div>`}</div>
+    </div>
+  </div>`;
+}
+
+/* ---------- 全体検索 ---------- */
+const q=$("#q"), sres=$("#sres");
+q.addEventListener("input",()=>{
+  const k=q.value.trim(); if(!k){sres.classList.remove("show");return;}
+  const hl=s=>esc(s).split(esc(k)).join(`<mark>${esc(k)}</mark>`);
+  const out=[];
+  DB.patients.forEach(p=>{
+    const fields=[["氏名",p.name+" "+p.kana],["疾患",p.diseases.join("、")],["住所",p.address],["かかりつけ",p.doctor.hosp],["キーパーソン",p.kp.name],["関係機関",p.team.map(t=>t.type+" "+t.org+" "+t.staff).join("、")],["エピソード",p.episode]]
+      .concat((p.records||[]).map(r=>["記録 "+fmtD(r.date),[r.s,r.o,r.a,r.p].join(" ")]));
+    for(const [lab,txt] of fields){ const i=txt.indexOf(k); if(i>=0){ const s=Math.max(0,i-18); out.push({p,lab,snip:(s?"…":"")+txt.slice(s,i+k.length+24)}); break; } }
+  });
+  sres.innerHTML=out.length?out.map(o=>`<div class="it" data-go="detail" data-arg="${o.p.id}"><b>${esc(o.p.name)}</b><small>${esc(o.lab)}：${hl(o.snip)}</small></div>`).join(""):`<div class="it muted">見つかりませんでした</div>`;
+  sres.classList.add("show");
+});
+document.addEventListener("click",e=>{ if(!e.target.closest(".search")) sres.classList.remove("show"); else if(e.target.closest(".it[data-go]")){ sres.classList.remove("show"); q.value=""; } });
+
+$("#resetBtn").onclick=()=>{ if(confirm("デモの初期状態に戻しますか？追加した利用者や記録は消えます。")){ DB={patients:seed()}; save(); go("dash"); toast("初期状態に戻しました"); } };
+
+/* 起動 */
+(function(){ const h=location.hash.slice(1).split("/"); if(h[0]) { route={name:h[0],arg:h[1]}; } render(); })();
+</script>
+</body>
+</html>
